@@ -71,7 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           exe="Strizer-${NUMBER}-windows-amd64.exe"
-          sha=$(grep " ${exe}$" dist-release/SHA256SUMS.txt | awk '{print $1}')
+          sha=$(tr -d '\r' < dist-release/SHA256SUMS.txt | awk -v f="${exe}" '$2 == f || $2 == "*"f {print $1; exit}')
           cat > notes.md <<EOF
           ## Strizer ${NUMBER}
 
