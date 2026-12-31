@@ -84,6 +84,7 @@ jobs:
           **SHA-256 (\`${exe}\`):** \`${sha}\`
           EOF
           gh release create "v${NUMBER}" \
+            --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Strizer ${NUMBER}" \
             --notes-file notes.md \
