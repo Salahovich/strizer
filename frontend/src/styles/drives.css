@@ -1,0 +1,67 @@
+/* The drives to choose from, next to each other */
+
+.drives {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+  gap: 6px;
+  padding: 0 4px 20px;
+}
+
+.drive {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 5px 12px;
+  height: 70px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--raised);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 120ms,
+    box-shadow 160ms var(--shift);
+}
+
+.drive:hover {
+  background: color-mix(in oklab, var(--raised), var(--text) 5%);
+}
+
+.drive[aria-pressed='true'] {
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.drive .gauge,
+.drive-go {
+  grid-column: 1 / -1;
+}
+
+.drive-name,
+.drive-go {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drive-name strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.drive-free {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.drive-free[data-full] {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.drive-go[data-known] {
+  color: var(--text);
+  font-weight: 500;
+}

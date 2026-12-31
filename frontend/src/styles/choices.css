@@ -1,0 +1,185 @@
+/* Three horizontal selectable category cards with one shared content pane beneath them */
+
+.clean {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.choice-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.choice-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--raised);
+  text-align: start;
+  transition:
+    background-color 140ms,
+    box-shadow 160ms var(--shift);
+}
+
+.choice-card:hover {
+  background: color-mix(in oklab, var(--raised), var(--text) 5%);
+}
+
+.choice-card[aria-selected='true'] {
+  background: color-mix(in oklab, var(--accent-wash), var(--surface) 45%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--accent), transparent 20%);
+}
+
+.choice-card[data-verdict='safe'][aria-selected='true'] {
+  background: color-mix(in oklab, var(--go-wash), var(--surface) 35%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--go), transparent 15%);
+}
+
+.choice-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.choice-card-top > svg {
+  color: var(--muted);
+}
+
+.choice-card[data-verdict='safe'][aria-selected='true'] .choice-card-top > svg,
+.choice-card[data-verdict='safe'] .choice-card-size > .size {
+  color: var(--go-text);
+}
+
+.choice-card-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.choice-card-picked {
+  margin-inline-start: auto;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--go-wash);
+  color: var(--go-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.choice-card-size {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.choice-card-size > .size {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.choice-card[data-empty] .choice-card-size > .size,
+.choice-card[data-verdict='keep'] .choice-card-size > .size {
+  color: var(--muted);
+}
+
+.choice-card-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.choice-card-note {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.choice-panel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 6px 4px 10px;
+}
+
+.choice-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 4px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.choice-panel-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.choice-panel-lead > svg {
+  color: var(--muted);
+}
+
+.choice-panel[data-verdict='safe'] .choice-panel-lead > svg {
+  color: var(--go-text);
+}
+
+.choice-panel-lead h2 {
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.choice-panel-lead p {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.choice-panel-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.choice-panel-end > .number {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.choice-panel[data-verdict='safe'] .choice-panel-end > .number {
+  color: var(--go-text);
+}
+
+.choice-rows {
+  padding-top: 4px;
+}
+
+.choice-empty {
+  padding: 26px 14px;
+  color: var(--muted);
+  text-align: center;
+}

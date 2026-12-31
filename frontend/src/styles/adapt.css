@@ -1,0 +1,41 @@
+@media (max-width: 1000px) {
+  .app {
+    --sidebar-full: 212px;
+  }
+
+  .tools {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero > header,
+  .ai > header {
+    flex-wrap: wrap;
+  }
+
+  .hero-actions {
+    height: auto;
+  }
+
+  .choice-panel-lead p,
+  .line-fact {
+    display: none;
+  }
+
+  .line-head {
+    grid-template-columns: 18px minmax(0, 1fr) auto 28px;
+  }
+
+  .line-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

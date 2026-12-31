@@ -1,0 +1,100 @@
+/* A bar of all space. Used is flat, a decision is striped, safe is solid, and what is free is a hollow track. */
+
+.gauge {
+  display: flex;
+  gap: 1px;
+  height: 6px;
+}
+
+.gauge i {
+  position: relative;
+  flex-basis: 0;
+  min-width: 2px;
+  overflow: hidden;
+  border-radius: 1.5px;
+  transition: flex-grow 520ms var(--out);
+}
+
+.gauge i:first-child {
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
+}
+
+.gauge i:last-child {
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+}
+
+.gauge i[data-empty] {
+  min-width: 0;
+  margin-inline-end: -1px;
+}
+
+:is(.gauge, .figures) i[data-look='used'] {
+  background: var(--used-1);
+}
+
+:is(.gauge, .figures) i[data-look='choice'] {
+  background: var(--choice);
+}
+
+:is(.gauge, .figures) i[data-look='safe'] {
+  background: var(--go);
+}
+
+:is(.gauge, .figures) i[data-look='free'] {
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--control), var(--text) 14%);
+}
+
+/* It is as good as gone: only its outline is left. */
+.gauge i[data-look='goes'] {
+  border: 1.5px dashed var(--go);
+  background: var(--go-wash);
+}
+
+.gauge[data-big] {
+  gap: 2px;
+  height: 30px;
+}
+
+.gauge[data-big] i {
+  border-radius: 4px;
+}
+
+.gauge[data-big] i:first-child {
+  border-start-start-radius: 10px;
+  border-end-start-radius: 10px;
+}
+
+.gauge[data-big] i:last-child {
+  border-start-end-radius: 10px;
+  border-end-end-radius: 10px;
+}
+
+.gauge[data-big] i[data-empty] {
+  margin-inline-end: -2px;
+  border: 0;
+}
+
+/* During the first scan, the used part fills up with what was read. */
+.gauge[data-reading] i[data-look='used'] {
+  background: color-mix(in oklab, var(--used-1), var(--background) 62%);
+}
+
+.gauge-read {
+  position: absolute;
+  inset: 0;
+  background: var(--used-1);
+  transform-origin: var(--from-start);
+  transition: scale 300ms linear;
+}
+
+/* The line that is pointed at. */
+.gauge-lit {
+  position: absolute;
+  inset-block: 0;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  transition: inset 180ms var(--out);
+}

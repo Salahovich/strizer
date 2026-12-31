@@ -1,0 +1,77 @@
+/* Selection */
+
+.checkbox {
+  display: grid;
+  flex: none;
+  transition: opacity 120ms;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  /* Easier to hit than it looks. */
+  margin-inline: -4px;
+}
+
+.checkbox input,
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* What cannot be picked has no box, so nobody tries. */
+.checkbox:has(input:disabled) {
+  visibility: hidden;
+}
+
+/* A box takes the place of the icon when somebody comes near, or when it is checked.
+ * The grid item wrapper (span:first-child) must sit above the sibling svg, and the svg
+ * must not intercept pointer events when clicking the checkbox. */
+:is(.line-head, .row-line) > span:first-child {
+  position: relative;
+  z-index: 2;
+}
+
+.folder-list .checkbox {
+  z-index: 2;
+}
+
+:is(.line-head, .row-line) > svg {
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+
+:is(.line-head, .row-line, .folder-list li, .places li) .checkbox:not(:has(:checked, :indeterminate, :focus-visible)) {
+  opacity: 0;
+}
+
+:is(.line-head, .row-line, .folder-list li, .places li):hover .checkbox.checkbox {
+  opacity: 1;
+}
+
+.folder-list button > svg {
+  transition: opacity 120ms;
+}
+
+:is(.line-head, .row-line):is(:hover, :has(.checkbox :is(:checked, :indeterminate, :focus-visible))):has(.checkbox input:enabled) > svg,
+.folder-list li:is(:hover, :has(.checkbox :is(:checked, :focus-visible))):has(.checkbox input:enabled) button > svg {
+  opacity: 0;
+}
+
+/* A finger cannot come near. */
+@media (hover: none) {
+  :is(.line-head, .row-line, .folder-list li, .places li) .checkbox.checkbox {
+    opacity: 1;
+  }
+
+  :is(.line-head, .row-line):has(.checkbox input:enabled) > svg,
+  .folder-list li:has(.checkbox input:enabled) button > svg {
+    opacity: 0;
+  }
+}
