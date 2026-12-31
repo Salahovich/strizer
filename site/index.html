@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en" data-palette="strizer" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Strizer — Fast, Safe Storage Optimizer with Read-Only AI</title>
+    <meta
+      name="description"
+      content="See what fills your drives, separate safe cleanup from real decisions with deterministic rules, monitor storage gently in the background, and pair with read-only AI agents."
+    />
+    <meta property="og:title" content="Strizer — Fast, Safe Storage Optimizer" />
+    <meta
+      property="og:description"
+      content="Scans millions of files in seconds. Deterministic rules, smart duplicates, gentle background monitoring, and read-only AI agents."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./images/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles/site.css" />
+    <link rel="stylesheet" href="./styles/hero.css" />
+    <link rel="stylesheet" href="./styles/sections.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#top" aria-label="Strizer home">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path
+              class="mark-stays"
+              d="M4.6 7h3.8A2.6 2.6 0 0 1 11 9.6v1.8a1.6 1.6 0 0 0 1.6 1.6h1.8a2.6 2.6 0 0 1 2.6 2.6v3.8a2.6 2.6 0 0 1-2.6 2.6H4.6A2.6 2.6 0 0 1 2 19.4V9.6A2.6 2.6 0 0 1 4.6 7Z"
+            />
+            <rect class="mark-goes" x="14" y="2" width="8" height="8" rx="2.4" />
+          </svg>
+          <span>Strizer</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#demo">Live Demo</a>
+          <a href="#decisions">Decisions</a>
+          <a href="#ai">Read-Only AI</a>
+          <a href="#safety">Safety</a>
+        </nav>
+        <div class="topbar-end">
+          <div class="palette-dots" role="radiogroup" aria-label="Theme palette">
+            <button type="button" role="radio" aria-checked="true" data-pick="strizer" title="Strizer"></button>
+            <button type="button" role="radio" aria-checked="false" data-pick="nebula" title="Nebula"></button>
+            <button type="button" role="radio" aria-checked="false" data-pick="aurora" title="Aurora"></button>
+            <button type="button" role="radio" aria-checked="false" data-pick="neptune" title="Neptune"></button>
+            <button type="button" role="radio" aria-checked="false" data-pick="pulsar" title="Pulsar"></button>
+          </div>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle light or dark mode" title="Toggle light or dark mode">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+          <a class="btn btn-quiet" href="{{repository}}" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn btn-primary" href="{{download}}">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <p class="eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            Windows 10 &amp; 11 · Linux Engine · Open Source · Zero Telemetry
+          </p>
+          <h1>See what fills your drive.<br />Reclaim space <em>without guessing</em>.</h1>
+          <p class="hero-sub">
+            Strizer scans millions of files in seconds, separates safe cleanup from personal decisions with deterministic rules, watches your disks gently in the background, and pairs with read-only AI agents to catch what rules miss.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-hero btn-lg" href="{{download}}">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              {{label}}
+            </a>
+            <a class="btn btn-tint btn-lg" href="#demo">Try interactive demo</a>
+          </div>
+          <div class="release-meta">
+            <span>{{about}}</span>
+            <button type="button" class="sha-pill" data-sha="{{sum}}" hidden>
+              <span>SHA-256</span>
+              <code id="sha-short"></code>
+            </button>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>1.6M files in ~8s</dt>
+              <dd>Parallel metadata walk — never reads file contents during scan</dd>
+            </div>
+            <div>
+              <dt>40+ deterministic rules</dt>
+              <dd>Identical results across restarts with hardlink deduplication</dd>
+            </div>
+            <div>
+              <dt>11 read-only AI tools</dt>
+              <dd>Physically locked out of shell, web, and file deletion</dd>
+            </div>
+            <div>
+              <dt>2-thread background watch</dt>
+              <dd>Gentle threshold alerts that never peg CPU or run AI silently</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="stage-section" id="demo">
+        <div class="wrap">
+          <div class="stage-head">
+            <div>
+              <span class="kicker">Interactive Demo</span>
+              <h2>Try the real interface right here.</h2>
+            </div>
+            <div class="demo-bar" role="toolbar" aria-label="Demo controls">
+              <button type="button" class="demo-chip is-active" data-demo="./demo/">Scanned drives</button>
+              <button type="button" class="demo-chip" data-demo="./demo/?first">Fresh startup scan</button>
+              <a class="demo-chip" href="./demo/" target="_blank" rel="noreferrer">Open full window ↗</a>
+            </div>
+          </div>
+          <div class="window-shell">
+            <div class="window-bar" aria-hidden="true">
+              <span class="window-dots"><i></i><i></i><i></i></span>
+              <span class="window-title">Strizer — Interactive Sample Drive (nothing on your computer is read)</span>
+            </div>
+            <iframe
+              id="demo-frame"
+              class="demo-frame"
+              src="./demo/"
+              title="Interactive Strizer desktop interface demo"
+              loading="eager"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="decisions">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="kicker">Clarity First</span>
+            <h2>Every finding explains what you lose before you click delete.</h2>
+            <p>
+              Instead of opaque junk lists, Strizer organizes every drive into three horizontal cards—so you know at a glance what regenerates automatically, what needs your judgment, and what breaks Windows if removed.
+            </p>
+          </div>
+          <div class="bento-3">
+            <article class="card card-hero">
+              <div class="card-tag">Safe to delete</div>
+              <h3>Regenerates by itself</h3>
+              <p>Browser &amp; Electron caches, Go/npm/pip/JetBrains build caches, GPU shaders, crash dumps, old temp files, and duplicate copies in Downloads.</p>
+            </article>
+            <article class="card">
+              <div class="card-tag">Your decision</div>
+              <h3>Worth a quick look</h3>
+              <p>Stale <code>node_modules</code> and build outputs in untouched projects, old installers, AI models, emulator images, and identical files across folders—with one-click copy swapping.</p>
+            </article>
+            <article class="card">
+              <div class="card-tag">Better kept</div>
+              <h3>Big, tempting, dangerous</h3>
+              <p><code>WinSxS</code>, <code>hiberfil.sys</code>, pagefiles, Windows Installer caches, and WSL/VM disks. Shown transparently with safe official commands instead of reckless delete buttons.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="ai">
+        <div class="wrap">
+          <div class="ai-grid">
+            <div class="section-head">
+              <span class="kicker">Read-Only AI Agents</span>
+              <h2>Catches what static rules can never know.</h2>
+              <p>
+                Rules cannot tell that <code>Shyrly-Setup-0.4.0.exe</code> is superseded by <code>0.6.0</code>, that an archive sits beside its extracted folder, or that a release mapping file is needed for crash reports. Strizer's inline AI Hero banner runs right inside Overview using your own agent's smallest model at low effort.
+              </p>
+              <div class="agent-pills" aria-label="Supported AI agents">
+                <span>Claude Code</span>
+                <span>Codex</span>
+                <span>Gemini CLI</span>
+                <span>GitHub Copilot</span>
+                <span>opencode</span>
+                <span>MCP (VS Code · Cursor · Windsurf)</span>
+              </div>
+            </div>
+            <ol class="guard-list">
+              <li>
+                <strong>11 read-only tools — zero delete API</strong>
+                <span>An automated Go architecture test fails the build if any write or delete method is exposed to the agent desk.</span>
+              </li>
+              <li>
+                <strong>Locked-down CLI launch + kill switch</strong>
+                <span>Agents run with shell, web, and third-party tools stripped. Any foreign tool call immediately terminates the process.</span>
+              </li>
+              <li>
+                <strong>Strict rule disjointness</strong>
+                <span>Strizer rejects any AI suggestion already covered by built-in rules (including parent folders ≥80% rule-covered).</span>
+              </li>
+              <li>
+                <strong>Automatic verdict tempering</strong>
+                <span>Rash “safe” recommendations on photos, videos, source repos, app data, or recently modified files are downgraded to “your decision”.</span>
+              </li>
+              <li>
+                <strong>Metadata only, total tokens visible</strong>
+                <span>Agents only ever see names, sizes, dates, and paths—never file contents—and show total tokens spent when done.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="safety">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="kicker">Engineered for Trust</span>
+            <h2>Built like a systems tool, styled like a modern desktop app.</h2>
+          </div>
+          <div class="bento-6">
+            <article class="card">
+              <h3>Scan IDs, never raw paths</h3>
+              <p>The interface sends integer node IDs tied to the active scan revision. Stale revisions are rejected before touching disk.</p>
+            </article>
+            <article class="card">
+              <h3>Final path &amp; symlink guard</h3>
+              <p>Immediately before removal, the engine re-verifies real paths—blocking system roots, home directories, and symlink escapes.</p>
+            </article>
+            <article class="card">
+              <h3>Recycle Bin &amp; on-demand UAC</h3>
+              <p>Personal files and duplicates go to the Recycle Bin by default. Strizer runs unprivileged and only elevates for protected Windows caches.</p>
+            </article>
+            <article class="card">
+              <h3>Gentle background monitor</h3>
+              <p>Checks free space quietly and runs low-priority 2-worker scans on your schedule to alert on fullness or junk thresholds—never runs AI unattended.</p>
+            </article>
+            <article class="card">
+              <h3>Explore: List, Treemap &amp; Largest</h3>
+              <p>Switch seamlessly between folder trees, squarified treemaps shaded by reclaimable space, and filtered largest-file views per partition.</p>
+            </article>
+            <article class="card">
+              <h3>5 harmonized 2-color themes</h3>
+              <p>Strizer, Nebula, Aurora, Neptune, and Pulsar in Light and Dark mode—each pairing one theme accent with Strizer's single Hero gold.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="download-band">
+        <div class="wrap download-inner">
+          <div>
+            <h2>Ready to take back your drives?</h2>
+            <p>Portable single executable for Windows 10 &amp; 11. Free, open source, and 100% local.</p>
+          </div>
+          <div class="download-actions">
+            <a class="btn btn-hero btn-lg" href="{{download}}">{{label}}</a>
+            <a class="btn btn-quiet btn-lg" href="{{repository}}/releases" target="_blank" rel="noreferrer">All releases</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>Strizer {{version}} · Built with Go, Wails v3 &amp; React</span>
+        <nav aria-label="Footer">
+          <a href="{{repository}}" target="_blank" rel="noreferrer">Source on GitHub</a>
+          <a href="{{repository}}/releases" target="_blank" rel="noreferrer">Releases</a>
+          <a href="{{repository}}/issues" target="_blank" rel="noreferrer">Issues</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./scripts/site.js" defer></script>
+  </body>
+</html>
