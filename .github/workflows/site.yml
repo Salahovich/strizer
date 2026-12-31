@@ -38,7 +38,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view --json tagName,publishedAt,assets > release.json || rm -f release.json
+          gh release view --repo "$GITHUB_REPOSITORY" --json tagName,publishedAt,assets > release.json || rm -f release.json
           node site/build.mjs release.json
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
