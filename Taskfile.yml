@@ -42,7 +42,7 @@ tasks:
       MAKENSIS: '{{.MAKENSIS | default "makensis"}}'
     cmds:
       - wails3 generate webview2bootstrapper -dir build/windows/nsis
-      - '"{{.MAKENSIS}}" "-DINFO_PRODUCTVERSION={{.VERSION}}" "-DARG_WAILS_AMD64_BINARY=../../../bin/strizer.exe" build/windows/nsis/project.nsi'
+      - '"{{.MAKENSIS}}" "-DINFO_PRODUCTVERSION={{.VERSION}}" "-DARG_WAILS_AMD64_BINARY=..\..\..\bin\strizer.exe" build/windows/nsis/project.nsi'
 
   icons:
     summary: Makes the icon of the program after a change of build/appicon.png

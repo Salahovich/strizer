@@ -119,8 +119,8 @@ jobs:
           wails3 generate webview2bootstrapper -dir build/windows/nsis
           "C:/Program Files (x86)/NSIS/makensis.exe" \
             "-DINFO_PRODUCTVERSION=${version}" \
-            "-DARG_WAILS_AMD64_BINARY=../../../bin/strizer.exe" \
-            "-DOUTPUT=../../../bin/release/Strizer-${version}-windows-amd64-setup.exe" \
+            "-DARG_WAILS_AMD64_BINARY=..\\..\\..\\bin\\strizer.exe" \
+            "-DOUTPUT=..\\..\\..\\bin\\release\\Strizer-${version}-windows-amd64-setup.exe" \
             build/windows/nsis/project.nsi
           powershell -NoProfile -Command "Compress-Archive -Path 'bin/strizer.exe' -DestinationPath \"bin/release/Strizer-${version}-windows-amd64.zip\" -Force"
           (cd bin/release && sha256sum "Strizer-${version}-windows-amd64-setup.exe" "Strizer-${version}-windows-amd64.zip" > SHA256SUMS.txt)
