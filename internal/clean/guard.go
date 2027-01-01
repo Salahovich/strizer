@@ -28,7 +28,7 @@ func NewGuard(p disk.Places, own ...string) *Guard {
 		g.pillars = append(g.pillars, join(p.Home, name))
 	}
 	g.pillars = append(g.pillars, p.Home, p.Local, p.Roaming, p.Downloads)
-	for _, name := range []string{".ssh", ".gnupg", ".password-store"} {
+	for _, name := range []string{".ssh", ".gnupg", ".password-store", ".aws", ".kube", ".azure"} {
 		g.closed = append(g.closed, join(p.Home, name))
 	}
 	if runtime.GOOS == "windows" {
