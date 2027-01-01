@@ -52,11 +52,11 @@ export function sample(): Backend {
       theme: 'system', palette: 'strizer', language: storedLang(), onboarded: !welcome, unusedDays: 60, twinSize: 1024 ** 2, agents: true, agent: fresh ? '' : 'claude-code',
       monitor: true, watchMinutes: 60, alertFullPercent: 90, alertCleanGB: 10, notifyDesktop: true, autoUpdate: true,
     },
-    version: '0.2.1',
+    version: '0.2.2',
   }
   let updateListeners: ((status: UpdateStatus) => void)[] = []
   const sampleUpdate: UpdateStatus = {
-    current: '0.2.1',
+    current: '0.2.2',
     possible: true,
     looking: false,
     notes: [],

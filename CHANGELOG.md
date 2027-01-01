@@ -2,6 +2,13 @@
 
 All notable changes to Strizer are documented here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-04-21
+
+### Added
+- **Signed in-app updates** — Checks a cryptographically signed Ed25519 release feed (`latest.json`), verifies SHA-256 checksums on download and again before install, and updates Strizer silently in place.
+- **What's New dialog & Sidebar badge** — Shows a subtle `Update ready` badge above History & Settings with a frosted What's New dialog and one-click **Restart now**.
+- **Settings → About update controls** — Manual **Check now** with live download progress, automatic twice-daily checks, install-on-quit toggle, and full Arabic RTL support.
+
 ## [0.2.1] - 2026-04-21
 
 ### Added
