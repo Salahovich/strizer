@@ -1,6 +1,6 @@
-import { FolderTree, History, LayoutGrid, Settings, TrendingUp } from 'lucide-react'
+import { FolderTree, History, LayoutGrid, Settings, Sparkles, TrendingUp } from 'lucide-react'
 import { type ReactNode, useRef } from 'react'
-import type { AppState } from '../backend/types'
+import type { AppState, UpdateStatus } from '../backend/types'
 import { t } from '../lib/lang'
 import type { Page } from '../lib/page'
 import type { Scope } from '../lib/storage'
@@ -17,9 +17,11 @@ interface Props {
   /** The chosen device, and the way to choose another one or none. */
   device?: string
   onDevice: (id: string) => void
+  update?: UpdateStatus | null
+  onUpdate?: () => void
 }
 
-export function Sidebar({ state, scope, page, onPage, device, onDevice }: Props) {
+export function Sidebar({ state, scope, page, onPage, device, onDevice, update, onUpdate }: Props) {
   const sidebar = useRef<HTMLElement>(null)
   useSlidingMark(sidebar, page)
   const entry = (to: Page, name: string, icon: ReactNode) => (
@@ -47,6 +49,17 @@ export function Sidebar({ state, scope, page, onPage, device, onDevice }: Props)
           <ScanButton state={state} scope={scope} />
         </div>
         <nav className="sidebar-end" aria-label={t('Application')} data-marks>
+          {update?.ready && onUpdate && (
+            <button type="button" className="view view-update" onClick={onUpdate}>
+              <Sparkles size={16} aria-hidden />
+              <span className="view-name">{t('Update ready')}</span>
+              {update.version && (
+                <span className="view-count" dir="ltr">
+                  {update.version}
+                </span>
+              )}
+            </button>
+          )}
           {entry('history', t('History'), <History size={16} aria-hidden />)}
           {entry('settings', t('Settings'), <Settings size={16} aria-hidden />)}
         </nav>

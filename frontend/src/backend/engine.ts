@@ -1,5 +1,5 @@
 import { Call, Events } from '@wailsio/runtime'
-import type { AppState, Backend } from './types'
+import type { AppState, Backend, UpdateStatus } from './types'
 
 const SERVICE = 'github.com/Salahovich/strizer/internal/app.Service'
 
@@ -47,4 +47,8 @@ export const engine: Backend = {
   disconnect: (app) => call('Disconnect', app),
   review: (volumes, note, at) => call('Review', volumes, note, at),
   dismissAlert: (id) => call('DismissAlert', id),
+  updateStatus: () => call('UpdateStatus'),
+  onUpdate: (listener) => Events.On('update', ({ data }: { data: UpdateStatus }) => listener(data)),
+  checkForUpdate: () => call('CheckForUpdate'),
+  applyUpdate: () => call('ApplyUpdate'),
 }

@@ -78,7 +78,7 @@ const state: AppState = {
   alerts: [],
   settings: {
     theme: 'system', palette: 'strizer', language: 'system', onboarded: true, unusedDays: 60, twinSize: 1, agents: true, agent: '',
-    monitor: true, watchMinutes: 60, alertFullPercent: 90, alertCleanGB: 10, notifyDesktop: true,
+    monitor: true, watchMinutes: 60, alertFullPercent: 90, alertCleanGB: 10, notifyDesktop: true, autoUpdate: true,
   },
   version: '',
 }

@@ -1,4 +1,6 @@
 /** The contract with the engine. The Go side is internal/model and internal/app. */
+import type { UpdateStatus } from './update'
+export type { UpdateStatus }
 export type Verdict = 'safe' | 'look' | 'keep'
 export type How = 'delete' | 'recycle' | 'advice'
 export type JobKind = 'scan' | 'twins' | 'clean' | 'review'
@@ -72,6 +74,8 @@ export interface Settings {
   alertCleanGB: number
   /** Show system desktop notifications when a threshold is crossed. */
   notifyDesktop: boolean
+  /** Check twice a day and install verified updates when Strizer quits. */
+  autoUpdate: boolean
 }
 
 export interface AppState {
@@ -326,4 +330,8 @@ export interface Backend {
   /** Lets the agent of the settings look at some drives, one after the other. It only begins once for each time. */
   review(volumes: string[], note: string, at: number): Promise<void>
   dismissAlert(id: string): Promise<void>
+  updateStatus(): Promise<UpdateStatus>
+  onUpdate(listener: (status: UpdateStatus) => void): () => void
+  checkForUpdate(): Promise<UpdateStatus>
+  applyUpdate(): Promise<void>
 }

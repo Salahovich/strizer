@@ -9,7 +9,9 @@ import { SettingsPage } from '../settings/SettingsPage'
 import { TrendsPage } from '../trends/TrendsPage'
 import { SidebarControl } from '../ui/Titlebar'
 import { Toast } from '../ui/Toast'
+import { UpdateDialog } from '../ui/UpdateDialog'
 import { useTheme } from '../ui/useTheme'
+import { useUpdate } from '../ui/useUpdate'
 import { BasketBar } from './BasketBar'
 import { Onboarding } from './Onboarding'
 import { Sidebar } from './Sidebar'
@@ -24,6 +26,8 @@ export function App() {
   const [baskets, setBaskets] = useBaskets(state?.volumes)
   const agents = useAgents(state)
   const sidebar = useSidebar()
+  const { status: update, applyNow } = useUpdate()
+  const [updateOpen, setUpdateOpen] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState(false)
   const [welcomeDismissed, setWelcomeDismissed] = useState(false)
   useTheme(state?.settings)
@@ -39,8 +43,9 @@ export function App() {
     <SidebarControl value={sidebar}>
       <div className="app" data-narrow={sidebar.narrow || undefined}>
         <Sidebar
-          {...{ state, scope, page, device }}
+          {...{ state, scope, page, device, update }}
           onPage={setPage}
+          onUpdate={() => setUpdateOpen(true)}
           onDevice={(id) => {
             setDevice(id)
             setFolder(0)
@@ -91,7 +96,9 @@ export function App() {
               volumes={state.volumes}
             />
           )}
-          {page === 'settings' && <SettingsPage state={state} onWelcome={() => setWelcomeOpen(true)} />}
+          {page === 'settings' && (
+            <SettingsPage state={state} onWelcome={() => setWelcomeOpen(true)} onOpenUpdate={() => setUpdateOpen(true)} />
+          )}
           {(page === 'overview' || page === 'explore') && (
             <BasketBar baskets={baskets} state={state} onClear={(done) => setBaskets((now) => (done ? { ...now, ...Object.fromEntries(done.map((id) => [id, EMPTY])) } : {}))} />
           )}
@@ -104,6 +111,9 @@ export function App() {
               setWelcomeDismissed(true)
             }}
           />
+        )}
+        {updateOpen && update?.ready && (
+          <UpdateDialog status={update} onClose={() => setUpdateOpen(false)} onRestart={applyNow} />
         )}
         <Toast />
       </div>

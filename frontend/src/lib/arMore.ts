@@ -199,6 +199,25 @@ export const AR_MORE: Record<string, string> = {
   'Strizer reads names, sizes and dates. Nothing leaves this computer, unless you ask an agent.': 'يقرأ Strizer الأسماء والأحجام والتواريخ فقط. لا يغادر جهازك أي شيء ما لم تطلب ذلك من وكيل.',
   'Show welcome guide': 'عرض دليل الترحيب',
 
+  // Updates
+  Updates: 'التحديثات',
+  'Update ready': 'تحديث جاهز',
+  'Looking for a newer version': 'جارٍ البحث عن إصدار أحدث',
+  'Getting Strizer {0}': 'جارٍ تنزيل Strizer \u2066{0}\u2069',
+  'Strizer {0} is ready': 'إصدار Strizer \u2066{0}\u2069 جاهز',
+  'One moment.': 'لحظة واحدة.',
+  '{0} of {1}': '\u2066{0}\u2069 من \u2066{1}\u2069',
+  'It is installed when you quit, or now.': 'يُثبَّت عند الإغلاق، أو الآن.',
+  'It is installed when you restart.': 'يُثبَّت عند إعادة التشغيل.',
+  'You have the newest version. Last checked: {0}.': 'لديك أحدث إصدار. آخر فحص: {0}.',
+  'Not checked yet.': 'لم يتم الفحص بعد.',
+  'Check now': 'فحص الآن',
+  'Restart now': 'إعادة التشغيل الآن',
+  Later: 'لاحقاً',
+  'Update by itself': 'التحديث تلقائياً',
+  'Looks twice a day, and installs a new version when you quit.': 'يفحص التحديثات مرتين يومياً ويثبّت الإصدار الجديد عند الإغلاق.',
+  'Strizer closes and opens again in a few seconds. Your work continues after that.': 'سيُغلق Strizer ويعود للفتح خلال ثوانٍ، وتستمر أعمالك بعدها.',
+
   // Onboarding
   'Welcome to Strizer': 'مرحباً بك في Strizer',
   'Know what fills your drives, and clean safely.': 'اعرف ما يملأ أقراصك ونظّف مساحتك بأمان.',

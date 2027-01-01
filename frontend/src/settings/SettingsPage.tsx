@@ -3,12 +3,12 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { backend } from '../backend'
 import type { AppState, Language, Settings, Theme } from '../backend/types'
 import { changeLanguage, t } from '../lib/lang'
-import { Logo } from '../ui/Logo'
 import { run } from '../ui/run'
 import { Segments, Setting, Switch } from '../ui/Setting'
 import { Titlebar } from '../ui/Titlebar'
 import { useSlidingMark } from '../ui/useSlidingMark'
 import { AgentSettings } from './AgentSettings'
+import { AboutSection } from './AboutSection'
 import { prefetchSettings } from './cache'
 import { PaletteChoice } from './PaletteChoice'
 
@@ -35,10 +35,19 @@ interface SectionProps {
   version: string
   save: (changes: Partial<Settings>) => void
   onWelcome?: () => void
+  onOpenUpdate?: () => void
 }
 
 /** Cosmic-style two-column settings: sticky section navigation on the left, focused settings column on the right. */
-export function SettingsPage({ state, onWelcome }: { state: AppState; onWelcome?: () => void }) {
+export function SettingsPage({
+  state,
+  onWelcome,
+  onOpenUpdate,
+}: {
+  state: AppState
+  onWelcome?: () => void
+  onOpenUpdate?: () => void
+}) {
   const [section, setSection] = useState<Section>('appearance')
   const nav = useRef<HTMLElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
@@ -76,7 +85,7 @@ export function SettingsPage({ state, onWelcome }: { state: AppState; onWelcome?
           <div className="settings-content">
             <div key={section} className="settings-column">
               <h2>{SECTIONS[section].name}</h2>
-              <Content settings={settings} version={version} save={save} onWelcome={onWelcome} />
+              <Content settings={settings} version={version} save={save} onWelcome={onWelcome} onOpenUpdate={onOpenUpdate} />
             </div>
           </div>
         </div>
@@ -156,24 +165,7 @@ const CONTENT: Record<Section, (props: SectionProps) => ReactNode> = {
     </>
   ),
   agents: ({ settings, save }) => <AgentSettings settings={settings} onSave={save} />,
-  about: ({ version, onWelcome }) => (
-    <>
-      <div className="about">
-        <Logo size={40} />
-        <div>
-          <h3>Strizer {version}</h3>
-          <p className="note">{t('Strizer reads names, sizes and dates. Nothing leaves this computer, unless you ask an agent.')}</p>
-        </div>
-      </div>
-      {onWelcome && (
-        <div className="settings-group">
-          <Setting title={t('Welcome to Strizer')} note={t('Know what fills your drives, and clean safely.')}>
-            <button type="button" className="button" onClick={onWelcome}>
-              {t('Show welcome guide')}
-            </button>
-          </Setting>
-        </div>
-      )}
-    </>
+  about: ({ version, settings, save, onWelcome, onOpenUpdate }) => (
+    <AboutSection version={version} settings={settings} save={save} onWelcome={onWelcome} onOpenUpdate={onOpenUpdate} />
   ),
 }

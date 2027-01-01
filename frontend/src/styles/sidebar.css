@@ -151,6 +151,14 @@
   border-top: 1px solid var(--border);
 }
 
+.view-update {
+  color: var(--accent-text);
+}
+
+.view-update :is(svg, .view-count) {
+  color: inherit;
+}
+
 /* Reads again. It is always in reach. */
 
 .sidebar-scan {

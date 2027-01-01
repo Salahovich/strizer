@@ -1,7 +1,7 @@
 import { files, findings, GB, parents, tops } from './sampleDrive'
 import { beginReview, opinionOf, scenesOf, wordsOf } from './sampleReview'
 import { samplePast, sampleTrends } from './sampleTrends'
-import type { AgentsState, AppState, Backend, Choice, FileItem, Finding, Opinion, Past, Plan, Review, Usage, Volume } from './types'
+import type { AgentsState, AppState, Backend, Choice, FileItem, Finding, Opinion, Past, Plan, Review, UpdateStatus, Usage, Volume } from './types'
 
 const NAMES: Record<string, string> = {
   system: 'System', programs: 'Programs', games: 'Games', appdata: 'App data', developer: 'Developer files', machines: 'Virtual machines',
@@ -50,9 +50,23 @@ export function sample(): Backend {
     alerts: [],
     settings: {
       theme: 'system', palette: 'strizer', language: storedLang(), onboarded: !welcome, unusedDays: 60, twinSize: 1024 ** 2, agents: true, agent: fresh ? '' : 'claude-code',
-      monitor: true, watchMinutes: 60, alertFullPercent: 90, alertCleanGB: 10, notifyDesktop: true,
+      monitor: true, watchMinutes: 60, alertFullPercent: 90, alertCleanGB: 10, notifyDesktop: true, autoUpdate: true,
     },
     version: '0.2.1',
+  }
+  let updateListeners: ((status: UpdateStatus) => void)[] = []
+  const sampleUpdate: UpdateStatus = {
+    current: '0.2.1',
+    possible: true,
+    looking: false,
+    notes: [],
+    size: 0,
+    received: 0,
+    ready: false,
+  }
+  const tellUpdate = (): void => {
+    const snap = copy(sampleUpdate)
+    updateListeners.forEach((fn) => fn(snap))
   }
   const evaluateAlerts = (): void => {
     if (!state.settings.monitor) {
@@ -261,6 +275,46 @@ export function sample(): Backend {
         Object.assign(review, { until: Date.now(), thought: '' }, how)
       }
       state.jobs = state.jobs.filter((one) => !jobs.includes(one as (typeof jobs)[number]))
+      tell()
+    },
+    updateStatus: async () => copy(sampleUpdate),
+    onUpdate: (listener) => {
+      updateListeners.push(listener)
+      return () => {
+        updateListeners = updateListeners.filter((fn) => fn !== listener)
+      }
+    },
+    checkForUpdate: async () => {
+      if (sampleUpdate.looking || sampleUpdate.ready) return copy(sampleUpdate)
+      sampleUpdate.looking = true
+      sampleUpdate.problem = undefined
+      tellUpdate()
+      await wait(700)
+      sampleUpdate.checked = Date.now()
+      sampleUpdate.version = '0.3.0'
+      sampleUpdate.size = Math.round(14.6 * 1024 * 1024)
+      sampleUpdate.received = 0
+      sampleUpdate.notes = [
+        'Signed in-app updates with Ed25519 + SHA-256 verification',
+        'Faster incremental drive scans and sharper 5-row Blocks view',
+        'Refined Trends runway forecasts and Arabic RTL layout',
+      ]
+      tellUpdate()
+      for (const frac of [0.24, 0.52, 0.81, 1]) {
+        await wait(320)
+        sampleUpdate.received = Math.round(sampleUpdate.size * frac)
+        tellUpdate()
+      }
+      sampleUpdate.looking = false
+      sampleUpdate.ready = true
+      tellUpdate()
+      return copy(sampleUpdate)
+    },
+    applyUpdate: async () => {
+      sampleUpdate.ready = false
+      sampleUpdate.current = sampleUpdate.version ?? sampleUpdate.current
+      state.version = sampleUpdate.current
+      tellUpdate()
       tell()
     },
   }
