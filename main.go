@@ -56,6 +56,7 @@ func main() {
 	var window *application.WebviewWindow
 	var shown atomic.Bool
 	hidden := slices.Contains(os.Args[1:], "--hidden")
+	quitting := slices.Contains(os.Args[1:], "--quit")
 	show := func() {
 		if window != nil {
 			shown.Store(true)
@@ -64,17 +65,27 @@ func main() {
 			window.Focus()
 		}
 	}
-	strizer := application.New(application.Options{
+	var strizer *application.App
+	strizer = application.New(application.Options{
 		Name:        "Strizer",
 		Description: "Storage optimizer",
 		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
 		Services:    []application.Service{application.NewService(notifier), application.NewService(service)},
 		Windows:     application.WindowsOptions{AdditionalBrowserArgs: browserArguments()},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID:               id,
-			OnSecondInstanceLaunch: func(application.SecondInstanceData) { show() },
+			UniqueID: id,
+			OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
+				if slices.Contains(data.Args, "--quit") {
+					strizer.Quit()
+					return
+				}
+				show()
+			},
 		},
 	})
+	if quitting {
+		return
+	}
 	notifier.OnNotificationResponse(func(notifications.NotificationResult) { show() })
 	window = strizer.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:            "Strizer",

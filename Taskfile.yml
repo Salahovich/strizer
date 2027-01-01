@@ -35,6 +35,15 @@ tasks:
     cmds:
       - '{{.BIN_DIR}}/{{.APP_NAME}}.exe'
 
+  package:
+    summary: Builds the Windows NSIS installer into bin/Strizer-<version>-windows-amd64-setup.exe
+    deps: [build]
+    vars:
+      MAKENSIS: '{{.MAKENSIS | default "makensis"}}'
+    cmds:
+      - wails3 generate webview2bootstrapper -dir build/windows/nsis
+      - '"{{.MAKENSIS}}" "-DINFO_PRODUCTVERSION={{.VERSION}}" "-DARG_WAILS_AMD64_BINARY=../../../bin/strizer.exe" build/windows/nsis/project.nsi'
+
   icons:
     summary: Makes the icon of the program after a change of build/appicon.png
     cmds:

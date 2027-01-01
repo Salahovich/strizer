@@ -8,3 +8,4 @@ site/dist
 release.json
 *.syso
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+promo/*.mp4
