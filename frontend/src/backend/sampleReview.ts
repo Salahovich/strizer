@@ -66,9 +66,16 @@ const onArchive: Scene[] = [
 ]
 export const scenesOf = (drive: string): Scene[] => ({ 'C:\\': onSystem, 'D:\\': onWork })[drive] ?? onArchive
 
+const MODELS: Record<string, string> = {
+  'claude-code': 'claude-haiku-5-5',
+  codex: 'gpt-6-luna',
+  gemini: 'flash-lite',
+  opencode: 'opencode/big-pickle',
+}
+
 export const beginReview = (by: string, agent: string, drive: string, note: string): Review => ({
   by, agent, drive, note, since: Date.now(), until: 0, state: 'working', thought: '', covered: 0, steps: [], words: '', problem: '',
-  spent: { model: 'claude-haiku-5-5', tokens: 0, reused: 0 },
+  spent: { model: MODELS[by] ?? 'claude-haiku-5-5', tokens: 0, reused: 0 },
 })
 
 export const wordsOf = (drive: string): string =>

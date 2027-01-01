@@ -76,7 +76,7 @@ func TestAForeignToolEndsTheReview(t *testing.T) {
 		},
 		"gemini":   {`{"type":"tool_use","tool_name":"run_shell_command"}`, `{"type":"tool_use","tool_name":"mcp_strizer_delete"}`},
 		"copilot":  {`{"type":"tool.execution_start","data":{"toolName":"powershell"}}`},
-		"opencode": {`{"type":"tool_use","part":{"tool":"execute"}}`, `{"type":"tool_use","part":{"tool":"bash"}}`},
+		"opencode": {`{"type":"tool_use","part":{"tool":"execute"}}`, `{"type":"tool_use","part":{"tool":"bash"}}`, `{"type":"tool_use","part":{"tool":"read"}}`, `{"type":"tool_use","part":{"tool":"write"}}`},
 	}
 	for _, one := range reviewers {
 		if len(foreign[one.ID]) == 0 {
@@ -97,7 +97,7 @@ func TestEveryAgentStartsLocked(t *testing.T) {
 		"codex":       {"read-only", "--ignore-user-config", "shell_tool", "unified_exec", "apps", "plugins"},
 		"gemini":      {"--admin-policy", "--extensions", "none"},
 		"copilot":     {"--disable-builtin-mcps", "--deny-tool=shell", "--deny-tool=write"},
-		"opencode":    {"--standalone", "strizer-review"},
+		"opencode":    {"--standalone", "--archived", "strizer-review"},
 	}
 	for _, one := range reviewers {
 		options, environment, err := one.start(Job{Drive: `C:\`, Program: `C:\strizer.exe`, Folder: t.TempDir()})
@@ -109,7 +109,7 @@ func TestEveryAgentStartsLocked(t *testing.T) {
 				t.Errorf("%s starts without %s", one.Name, option)
 			}
 		}
-		if one.ID == "opencode" && !strings.Contains(strings.Join(environment, " "), `"permission":{"*":"deny","strizer_*":"allow"}`) {
+		if one.ID == "opencode" && !strings.Contains(strings.Join(environment, " "), `"permission":{"*":"deny","read":"ask","strizer_*":"allow"}`) {
 			t.Error("opencode may use everything:", environment)
 		}
 		for _, option := range options {

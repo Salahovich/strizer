@@ -33,6 +33,15 @@
   animation: rise 240ms var(--out);
 }
 
+.ai-live[data-mood='failed'] .ai-live-detail {
+  white-space: normal;
+  color: var(--text);
+}
+
+.ai-live[data-mood='failed'] {
+  border-color: color-mix(in oklab, var(--danger), var(--border) 68%);
+}
+
 .ai-live-meta {
   display: flex;
   flex-wrap: wrap;
@@ -45,6 +54,19 @@
 }
 
 .ai-live-stat {
+  white-space: nowrap;
+}
+
+.ai-live-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--accent-wash);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 

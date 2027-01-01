@@ -1,9 +1,10 @@
-import { Check, ChevronDown, Clock, Eye, ListChecks, Sparkles, UserRound, X } from 'lucide-react'
+import { Check, ChevronDown, Clock, Cpu, Eye, ListChecks, Sparkles, UserRound, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { backend } from '../backend'
 import type { Act, Review, Settings, Volume } from '../backend/types'
-import { driveName, formatClock, formatPart } from '../lib/format'
+import { driveName, formatClock, formatModel, formatPart } from '../lib/format'
 import { many, t } from '../lib/lang'
+import { Dialog } from '../ui/Dialog'
 import { run } from '../ui/run'
 import { Shut } from '../ui/Shut'
 import { useAsk } from '../ui/useAsk'
@@ -83,6 +84,7 @@ export function InlineSetup({ settings, volumes, onBegin, onCancel }: { settings
 export function InlineWorking({ agents, analysis, volumes }: { agents: Agents; analysis: Analysis; volumes: Volume[] }) {
   const now = useNow()
   const [open, setOpen] = useState(false)
+  const [confirmStop, setConfirmStop] = useState(false)
   const looks = looksOf(agents, analysis)
   const look = looks.find(({ state }) => state === 'working')
   const step = look?.steps[0]
@@ -95,53 +97,88 @@ export function InlineWorking({ agents, analysis, volumes }: { agents: Agents; a
   const spent = spentOn(looks)
   const thinks = step && now - step.at > THINKING
   const stage = !step ? (look ? t('Starting {0}', look.agent) : t('Starting AI analysis')) : thinks ? t('Thinking') : STAGES[step.do]
+  const modelLabel = spent.model ? formatModel(spent.model) : ''
   return (
-    <section className="ai ai-live" id="ai-findings" aria-label={t('AI analysis in progress')}>
-      <div className="ai-live-row">
-        <Orb mood="working" compact act={step} part={part} />
-        <div className="ai-live-info" aria-live="polite">
-          <h2 key={stage}>{stage}</h2>
-          <p key={step?.text} className="ai-live-detail">
-            {step ? textOf(step) : look?.thought || t('Scanning for novel cleanup opportunities beyond rules…')}
-          </p>
-          <div className="ai-live-meta">
-            {volumes.length > 1 && (
-              <ul className="turns">
-                {volumes.map(({ id }) => {
-                  const mine = looks.find(({ drive }) => drive === id)
-                  return (
-                    <li key={id} data-state={mine?.state ?? 'waits'}>
-                      {!mine ? <Clock size={12} aria-label={t('Waits')} /> : mine.state === 'working' ? <i aria-hidden /> : <Check size={13} aria-label={t('Done')} />}
-                      {driveName(id)}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-            <span className="ai-live-stat">{formatClock(now - analysis.began)}</span>
-            <span className="ai-live-stat">{t('{0} seen', formatPart(part))}</span>
-            {totalTokens(spent) > 0 && (
-              <span className="ai-live-stat" title={explained(spent)}>
-                {tokensOf(spent)}
-              </span>
-            )}
+    <>
+      <section className="ai ai-live" id="ai-findings" aria-label={t('AI analysis in progress')}>
+        <div className="ai-live-row">
+          <Orb mood="working" compact act={step} part={part} />
+          <div className="ai-live-info" aria-live="polite">
+            <h2 key={stage}>{stage}</h2>
+            <p key={step?.text} className="ai-live-detail">
+              {step ? textOf(step) : look?.thought || t('Scanning for novel cleanup opportunities beyond rules…')}
+            </p>
+            <div className="ai-live-meta">
+              {volumes.length > 1 && (
+                <ul className="turns">
+                  {volumes.map(({ id }) => {
+                    const mine = looks.find(({ drive }) => drive === id)
+                    return (
+                      <li key={id} data-state={mine?.state ?? 'waits'}>
+                        {!mine ? <Clock size={12} aria-label={t('Waits')} /> : mine.state === 'working' ? <i aria-hidden /> : <Check size={13} aria-label={t('Done')} />}
+                        {driveName(id)}
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              {modelLabel && (
+                <span className="ai-live-model" title={spent.model}>
+                  <Cpu size={13} aria-hidden /> {modelLabel}
+                </span>
+              )}
+              <span className="ai-live-stat">{formatClock(now - analysis.began)}</span>
+              <span className="ai-live-stat">{t('{0} seen', formatPart(part))}</span>
+              {totalTokens(spent) > 0 && (
+                <span className="ai-live-stat" title={explained(spent)}>
+                  {tokensOf(spent)}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="ai-live-actions">
+            <button className="button" onClick={() => setConfirmStop(true)}>
+              {t('Stop')}
+            </button>
           </div>
         </div>
-        <div className="ai-live-actions">
-          <button className="button" onClick={() => analysis.volumes.forEach((id) => void backend.stop('review', id))}>
-            {t('Stop')}
-          </button>
-        </div>
-      </div>
-      {(look?.steps.length ?? 0) > 0 && (
-        <div className="ai-live-steps">
-          <button className="fold" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <ChevronDown size={15} aria-hidden /> {many(look?.steps.length ?? 0, '{0} step', '{0} steps')}
-          </button>
-          <Shut open={open && !!look}>{() => look && <Steps steps={look.steps} since={look.since} />}</Shut>
-        </div>
+        {(look?.steps.length ?? 0) > 0 && (
+          <div className="ai-live-steps">
+            <button className="fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+              <ChevronDown size={15} aria-hidden /> {many(look?.steps.length ?? 0, '{0} step', '{0} steps')}
+            </button>
+            <Shut open={open && !!look}>{() => look && <Steps steps={look.steps} since={look.since} />}</Shut>
+          </div>
+        )}
+      </section>
+      {confirmStop && (
+        <Dialog title={t('Stop AI analysis?')} className="dialog-narrow" onClose={() => setConfirmStop(false)}>
+          {(close) => (
+            <>
+              <div className="dialog-content">
+                <p>{t('The agent will stop right away and will not inspect the remaining folders.')}</p>
+                <p className="note">{t('Any findings already discovered so far will remain available below, marked as partial.')}</p>
+              </div>
+              <div className="dialog-actions">
+                <button type="button" className="button" data-focus onClick={close}>
+                  {t('Keep running')}
+                </button>
+                <button
+                  type="button"
+                  className="button button-danger"
+                  onClick={() => {
+                    analysis.volumes.forEach((id) => void backend.stop('review', id))
+                    close()
+                  }}
+                >
+                  {t('Stop analysis')}
+                </button>
+              </div>
+            </>
+          )}
+        </Dialog>
       )}
-    </section>
+    </>
   )
 }
 
@@ -157,17 +194,24 @@ export function InlineOutcome({
 }) {
   const looks = looksOf(agents, analysis)
   const failed = looks.filter(({ state }) => state === 'failed')
-  const problems = [...new Set(failed.map(({ problem }) => problem).filter(Boolean))]
-  const mood: Mood = looks.some(({ state }) => state === 'done') ? 'done' : failed.length || !looks.length ? 'failed' : 'stopped'
+  const problems = [...new Set([analysis.error, ...failed.map(({ problem }) => problem)].filter((one): one is string => Boolean(one)))]
+  const mood: Mood = analysis.error || failed.length ? 'failed' : looks.some(({ state }) => state === 'done') ? 'done' : !looks.length ? 'failed' : 'stopped'
   const seen = looks.filter(({ state }) => state === 'done').map(({ drive }) => drive)
   const spent = spentOn(looks)
-  const title = mood === 'done' ? t('Nothing new beyond Strizer’s rules') : mood === 'stopped' ? t('AI analysis stopped') : t('AI analysis could not finish')
+  const title =
+    mood === 'done'
+      ? t('Nothing new beyond Strizer’s rules')
+      : mood === 'stopped'
+        ? t('AI analysis stopped')
+        : failed[0]?.agent
+          ? t('{0} could not finish the analysis', failed[0].agent)
+          : t('AI analysis could not finish')
   const subtitle =
     mood === 'done' && looks[0]
       ? t('{0} checked {1} in {2}.', looks[0].agent, namesOf(seen), formatClock(Math.max(...looks.map(({ until }) => until)) - analysis.began))
       : problems[0] || t('No changes were made to your files.')
   return (
-    <section className="ai ai-live" id="ai-findings" role="status" aria-label={t('AI analysis result')}>
+    <section className="ai ai-live" data-mood={mood} id="ai-findings" role="status" aria-label={t('AI analysis result')}>
       <div className="ai-live-row">
         <Orb mood={mood} compact part={mood === 'done' ? 1 : 0} />
         <div className="ai-live-info">

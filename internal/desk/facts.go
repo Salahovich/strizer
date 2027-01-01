@@ -74,10 +74,11 @@ func (d *Desk) findings(in agent.OfDrive) (string, error) {
 	if err != nil {
 		return "", notScanned(err)
 	}
-	const mostPlaces = 5
+	const mostPlaces = 3
 	p := &page{}
 	p.line("Already covered by Strizer rules — NEVER recommend these or their parent folders:")
-	for _, f := range found[:min(len(found), limited(in.Limit))] {
+	limit := min(len(found), min(limited(in.Limit), 20))
+	for _, f := range found[:limit] {
 		p.line("%s | %s | %s", size(f.Size), f.Verdict, f.Title)
 		for _, place := range f.Places[:min(len(f.Places), mostPlaces)] {
 			p.line("  %s | %s", size(place.Size), place.Path)
@@ -96,7 +97,7 @@ func (d *Desk) leads(in agent.OfDrive) (string, error) {
 	}
 	p, kind := &page{}, ""
 	p.line("Hints from names and dates only. Many are harmless, so check each one before you recommend it.")
-	for _, lead := range found {
+	for _, lead := range found[:min(len(found), 20)] {
 		if lead.Kind != kind {
 			kind = lead.Kind
 			p.line("\n%s: %s", strings.ToUpper(kind), lead.Why)
@@ -182,13 +183,13 @@ func (d *Desk) folder(request agent.Request, in agent.OfFolder) (string, error) 
 		opened = append(opened, id)
 		var rest int64
 		for i, file := range folder.List {
-			if i >= limit || len(indent) > 2 && file.Size < 20<<20 {
+			if i >= limit || len(indent) > 2 && file.Size < 50<<20 {
 				rest += file.Size
 				continue
 			}
 			p.line("%s%s", indent, described(file, file.Name))
-			if file.Folder && depth > 1 && file.Size >= 100<<20 && file.Go < file.Size && i < 12 {
-				if err := show(file.ID, indent+"  ", depth-1, 8); err != nil {
+			if file.Folder && depth > 1 && file.Size >= 100<<20 && file.Go < file.Size && i < 10 {
+				if err := show(file.ID, indent+"  ", depth-1, 6); err != nil {
 					return err
 				}
 			}
@@ -198,14 +199,15 @@ func (d *Desk) folder(request agent.Request, in agent.OfFolder) (string, error) 
 		}
 		return nil
 	}
-	if err := show(id, "", min(max(in.Depth, 1), 3), limited(in.Limit)); err != nil {
+	limit := min(limited(in.Limit), 20)
+	if err := show(id, "", min(max(in.Depth, 1), 3), limit); err != nil {
 		return "", err
 	}
 	covered, left := d.open(request, volume, opened)
-	p.line("\nYou have covered %.0f%% of %s.", covered*100, volume)
-	if len(left) > 0 {
-		p.line("The biggest folders that you have not opened:")
-		for _, file := range left {
+	p.line("\nCovered %.0f%% of %s.", covered*100, volume)
+	if len(left) > 0 && covered < 0.78 {
+		p.line("Biggest unopened:")
+		for _, file := range left[:min(len(left), 4)] {
 			p.line("  %s", described(file, file.Path))
 		}
 	}

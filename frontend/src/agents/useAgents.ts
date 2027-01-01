@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { backend } from '../backend'
 import type { AppState, Opinion, Review } from '../backend/types'
-import { run } from '../ui/run'
 import { useAsk } from '../ui/useAsk'
 import { useEach } from '../ui/useEach'
 
@@ -12,6 +11,8 @@ export interface Analysis {
   /** When it began. 0 before an agent was chosen. */
   began: number
   ended: boolean
+  /** Direct error if the backend refused or failed before saving a review. */
+  error?: string
 }
 
 export interface Agents {
@@ -34,17 +35,24 @@ export interface Agents {
 export function useAgents(state: AppState | undefined): Agents {
   const volumes = state?.volumes ?? []
   const working = state?.jobs.filter(({ kind }) => kind === 'review').map(({ volume }) => volume) ?? []
-  // Its steps come with every message of the engine.
+  const [analysis, setAnalysis] = useState<Analysis>()
+  // Its steps come with every message of the engine, and we must re-read right when a run ends or fails.
   const seen = useRef({ state, count: 0 })
   if (seen.current.state !== state) seen.current = { state, count: seen.current.count + 1 }
-  const { answer: reviews = [] } = useAsk(backend.reviews, working.length ? String(seen.current.count) : `rest ${volumes.length}`)
-  const [opinions] = useEach(volumes, backend.opinions, ({ opinions }) => `${opinions} ${working.length}`)
+  const { answer: reviews = [] } = useAsk(
+    backend.reviews,
+    working.length ? String(seen.current.count) : `rest ${volumes.length} ${analysis?.began ?? 0} ${analysis?.ended ? 1 : 0}`,
+  )
+  const [opinions] = useEach(volumes, backend.opinions, ({ opinions }) => `${opinions} ${working.length} ${analysis?.ended ? analysis.began : 0}`)
 
-  const [analysis, setAnalysis] = useState<Analysis>()
   const start = useCallback((next: Analysis) => {
-    const mine = { ...next, began: Date.now(), ended: false }
+    const mine: Analysis = { ...next, began: Date.now(), ended: false, error: undefined }
     setAnalysis(mine)
-    void run(() => backend.review(mine.volumes, mine.note, mine.began)).finally(() => setAnalysis((now) => (now === mine ? { ...mine, ended: true } : now)))
+    void backend.review(mine.volumes, mine.note, mine.began).then(
+      () => setAnalysis((now) => (now === mine ? { ...mine, ended: true } : now)),
+      (reason) =>
+        setAnalysis((now) => (now === mine ? { ...mine, ended: true, error: reason instanceof Error ? reason.message : String(reason) } : now)),
+    )
   }, [])
   const analyze = (chosen: string[], note = ''): void => {
     if (working.length) {

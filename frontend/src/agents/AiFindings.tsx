@@ -1,11 +1,11 @@
-import { ChevronDown, FolderOpen, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, ChevronDown, FolderOpen, RotateCw, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { backend } from '../backend'
 import type { FileItem, Opinion, Settings, Verdict as Value, Volume } from '../backend/types'
 import { AgentIcon } from '../icons/AgentIcon'
 import { KindIcon } from '../icons/KindIcon'
 import { pickFiles } from '../lib/basket'
-import { driveName, formatBytes, formatDay, formatModel, formatWhen } from '../lib/format'
+import { driveName, formatBytes, formatDay, formatModel, formatPart, formatWhen } from '../lib/format'
 import { many, t } from '../lib/lang'
 import { basketOf, type Baskets, type ChangeBaskets } from '../lib/storage'
 import { Checkbox } from '../ui/Checkbox'
@@ -81,32 +81,70 @@ export function AiFindings({ volumes, allVolumes, settings, agents, baskets, onB
     return <InlineWorking agents={agents} analysis={active} volumes={chosen} />
   }
 
-  // 3. Finished analysis findings (novel items not covered by Strizer's rules).
+  // 3. Only show the latest finished or cancelled AI process (never mixing two agents at once).
+  const latestEnded = reviews
+    .filter(({ drive, state }) => volumes.includes(drive) && (state === 'done' || state === 'stopped'))
+    .sort((a, b) => (b.until || b.since) - (a.until || a.since))
+  const activeAgent =
+    latestEnded[0]?.agent ??
+    volumes
+      .flatMap((v) => opinions[v] ?? [])
+      .sort((a, b) => b.at - a.at)[0]?.agent
+
   const found = volumes
-    .flatMap((volume) => (opinions[volume] ?? []).map((one): Found => ({ ...one, volume })))
+    .flatMap((volume) => {
+      const driveLatest = latestEnded.find(({ drive }) => drive === volume)
+      return (opinions[volume] ?? [])
+        .filter((one) => {
+          if (activeAgent && one.agent !== activeAgent) return false
+          if (driveLatest && one.at < driveLatest.since) return false
+          return true
+        })
+        .map((one): Found => ({ ...one, volume }))
+    })
     .sort((a, b) => ORDER.indexOf(a.verdict) - ORDER.indexOf(b.verdict) || b.size - a.size)
 
-  if (!found.length) {
-    if (analysis && analysis.ended) {
-      return (
-        <InlineOutcome
-          agents={agents}
-          analysis={analysis}
-          onAgain={begin}
-          onChoose={() => setChoosing(true)}
-          onDismiss={clear}
-        />
-      )
-    }
-    return null
-  }
+  const recentLooks = analysis && analysis.ended ? looksOf(agents, analysis) : []
+  const runFailed =
+    !!analysis &&
+    analysis.ended &&
+    (Boolean(analysis.error) || recentLooks.some(({ state }) => state === 'failed') || recentLooks.length === 0)
+  const runStopped =
+    !!analysis &&
+    analysis.ended &&
+    !runFailed &&
+    recentLooks.length > 0 &&
+    recentLooks.every(({ state }) => state === 'stopped')
 
-  const freshDone = !!analysis && analysis.ended && looksOf(agents, analysis).some(({ state }) => state === 'done')
+  const stoppedReviews = latestEnded.filter(({ agent, state }) => agent === activeAgent && state === 'stopped')
+  const isPartial = (runStopped || stoppedReviews.length > 0) && found.length > 0
+  const partialCovered = stoppedReviews.length
+    ? stoppedReviews.reduce((s, r) => s + r.covered, 0) / stoppedReviews.length
+    : recentLooks.length
+      ? recentLooks.reduce((s, r) => s + r.covered, 0) / recentLooks.length
+      : 0
+
+  // Show failure always; show stopped/empty outcome when there are no partial findings to display.
+  const outcome =
+    analysis && analysis.ended && (runFailed || (!found.length && (runStopped || !runFailed))) ? (
+      <InlineOutcome
+        agents={agents}
+        analysis={analysis}
+        onAgain={begin}
+        onChoose={() => setChoosing(true)}
+        onDismiss={clear}
+      />
+    ) : null
+
+  if (!found.length) return outcome
+
+  const freshDone = !!analysis && analysis.ended && !runFailed && !isPartial && recentLooks.some(({ state }) => state === 'done')
   const able = found.filter(canGo)
   const safe = able.filter(({ verdict }) => verdict === 'safe')
-  const names = [...new Set(found.map(({ agent }) => agent))]
-  const looks = reviews.filter(({ drive, words }) => words && volumes.includes(drive) && opinions[drive]?.length)
-  const spent = spentOn(reviews.filter(({ drive, agent }) => volumes.includes(drive) && names.includes(agent)))
+  const shownAgent = activeAgent ?? found[0]!.agent
+  const matchingReviews = latestEnded.filter(({ agent }) => agent === shownAgent)
+  const looks = matchingReviews.filter(({ drive, words }) => words && opinions[drive]?.length)
+  const spent = spentOn(matchingReviews)
   const best = safe.length ? safe : able
   const isPicked = (list: Found[]): boolean => list.every((one) => pickedOf(baskets, one) === 'all')
   const button = (list: Found[], text: string, className: string) => (
@@ -116,27 +154,29 @@ export function AiFindings({ volumes, allVolumes, settings, agents, baskets, onB
     </button>
   )
   return (
-    <section className="ai" id="ai-findings" aria-label={t('What the AI found')}>
+    <>
+      {outcome}
+      <section className="ai" id={outcome ? undefined : 'ai-findings'} aria-label={t('What the AI found')}>
       <header>
         {freshDone ? (
           <Orb mood="done" compact part={1} />
         ) : (
           <span className="ai-mark">
-            <AgentIcon name={names.length === 1 ? names[0]! : ''} size={24} />
+            <AgentIcon name={shownAgent} size={24} />
           </span>
         )}
         <div>
           <h2>
             {able.length ? (
               <>
-                <CountedSize bytes={sizeOf(able)} /> {t('more, found by AI')}
+                <CountedSize bytes={sizeOf(able)} /> {isPartial ? t('found before stopping') : t('more, found by AI')}
               </>
             ) : (
               t('The AI found nothing else that can go')
             )}
           </h2>
           <p title={totalTokens(spent) ? explained(spent) : undefined}>
-            {[names.join(', '), spent.model && formatModel(spent.model), formatWhen(Math.max(...found.map(({ at }) => at))), totalTokens(spent) && tokensOf(spent)].filter(Boolean).join(', ')}
+            {[shownAgent, spent.model && formatModel(spent.model), formatWhen(Math.max(...found.map(({ at }) => at))), totalTokens(spent) && tokensOf(spent)].filter(Boolean).join(', ')}
           </p>
         </div>
         <div className="ai-actions">
@@ -144,6 +184,19 @@ export function AiFindings({ volumes, allVolumes, settings, agents, baskets, onB
           {best.length > 0 && button(best, t('Pick the AI’s choices'), 'button-ai button-large')}
         </div>
       </header>
+      {isPartial && (
+        <div className="ai-partial" role="note">
+          <AlertTriangle size={15} aria-hidden />
+          <span>
+            {partialCovered > 0
+              ? t('Analysis was stopped early ({0} inspected). Showing partial findings discovered before stopping — some folders were not checked.', formatPart(partialCovered))
+              : t('Analysis was stopped early. Showing partial findings discovered before stopping — some folders were not checked.')}
+          </span>
+          <button className="button button-quiet" onClick={() => agents.analyze(volumes)}>
+            <RotateCw size={13} aria-hidden /> {t('Run full analysis')}
+          </button>
+        </div>
+      )}
       {looks.length > 0 && (
         <ul className="ai-says">
           {looks.map(({ drive, words }) => (
@@ -171,6 +224,7 @@ export function AiFindings({ volumes, allVolumes, settings, agents, baskets, onB
         {() => found.map((one) => <Row key={one.volume + one.id} {...{ one, baskets, onBaskets }} tag={volumes.length > 1} />)}
       </Shut>
     </section>
+    </>
   )
 }
 

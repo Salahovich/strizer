@@ -25,6 +25,7 @@ type bill struct {
 
 func (b *bill) add(c cost) {
 	before := b.spent.Tokens + b.spent.Reused
+	prevModel := b.spent.Model
 	b.spent.Model = cmp.Or(c.model, b.spent.Model)
 	switch {
 	case c.tokens+c.reused == 0:
@@ -42,7 +43,7 @@ func (b *bill) add(c cost) {
 		b.spent.Tokens += c.tokens
 		b.spent.Reused += c.reused
 	}
-	if b.tell != nil && before != b.spent.Tokens+b.spent.Reused {
+	if b.tell != nil && (before != b.spent.Tokens+b.spent.Reused || prevModel != b.spent.Model) {
 		b.tell(b.spent)
 	}
 }

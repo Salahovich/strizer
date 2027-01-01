@@ -105,7 +105,7 @@ func (s *Server) addTools(server *mcp.Server) {
 
 // Task asks for a review of a drive. The note is what the owner wants to say about it.
 func Task(drive, note string) string {
-	task := "Review the drive " + drive + " with the tools of Strizer."
+	task := `Review the drive "` + drive + `" with the tools of Strizer (pass "` + drive + `" verbatim as the drive/path parameter on Turn 1).`
 	if drive == "" {
 		task = "Review the drive with the least free space with the tools of Strizer."
 	}

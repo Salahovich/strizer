@@ -77,8 +77,10 @@ func (d *Desk) End(drive, words string, err error) {
 	kept := *review
 	kept.Steps = slices.Clone(review.Steps)
 	d.mu.Unlock()
-	if kept.State == Done {
-		_ = d.drives.DismissBefore(drive, kept.Agent, time.UnixMilli(kept.Since))
+	// Replace any older agent's results once a review completes or is stopped mid-work,
+	// so only the latest finished or cancelled AI run is shown (never mixing two agents).
+	if kept.State == Done || kept.State == Stopped {
+		_ = d.drives.DismissBefore(drive, "", time.UnixMilli(kept.Since))
 	}
 	_ = d.drives.KeepReview(kept)
 	d.happened()

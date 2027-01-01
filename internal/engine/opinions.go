@@ -181,9 +181,9 @@ func (e *Engine) Dismiss(volume, id string) error {
 	return e.forget(volume, func(o opinion) bool { return id == "" || o.id == id })
 }
 
-// DismissBefore takes away what an agent has said before a new review.
+// DismissBefore takes away older opinions before a new review. When agent is empty, it clears all agents.
 func (e *Engine) DismissBefore(volume, agent string, at time.Time) error {
-	return e.forget(volume, func(o opinion) bool { return o.Agent == agent && o.At < at.UnixMilli() })
+	return e.forget(volume, func(o opinion) bool { return (agent == "" || o.Agent == agent) && o.At < at.UnixMilli() })
 }
 
 func (e *Engine) forget(volume string, which func(opinion) bool) error {

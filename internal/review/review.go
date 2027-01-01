@@ -59,6 +59,8 @@ type kind struct {
 	// light chooses its smallest model and the least thinking. The guide does the
 	// thinking, and the account of the person is for other things.
 	light []string
+	// model resolves the model name to display immediately while the agent is working.
+	model func(light []string) string
 	// read understands a line of what the agent writes.
 	read func(line []byte) heard
 	// harmless are tools of its own that only change what is in its head.
@@ -169,6 +171,9 @@ func (k kind) run(ctx context.Context, path string, job Job, light []string) (st
 		return "", err
 	}
 	w := watch{kind: one, thinks: job.Thinks, bill: bill{tell: job.Spends}}
+	if initial := one.initialModel(light); initial != "" {
+		w.bill.add(cost{model: initial})
+	}
 	if w.follow(out); w.foreign != "" || w.problem != "" {
 		cancel()
 		// What it still wants to say does not matter any more.
@@ -191,6 +196,18 @@ func (k kind) run(ctx context.Context, path string, job Job, light []string) (st
 		return "", one.explain(cmp.Or(trouble.last(), w.last, "it ended without an answer"))
 	}
 	return w.last, nil
+}
+
+func (k kind) initialModel(light []string) string {
+	if k.model != nil {
+		return k.model(light)
+	}
+	for i := 0; i+1 < len(light); i++ {
+		if light[i] == "--model" || light[i] == "-m" {
+			return light[i+1]
+		}
+	}
+	return ""
 }
 
 var signedOut = regexp.MustCompile(`(?i)not logged in|log ?in|sign(ed)? ?in|unauthorized|401|authenticat|api key|auth method|no provider|credential`)
