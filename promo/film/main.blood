@@ -1,0 +1,101 @@
+/// Strizer Launch Promo — 32.0 s @ 1080p60 (1,920 frames), 112.5 BPM, pure 2.5D GPU compositing.
+/// Every visual follows Strizer's disciplined Cobalt + Hero Gold brand palette.
+namespace bloodshot.strizer
+
+pub struct Film {
+    pub lines: Vec<bloodshot.DisplayLine>
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(f: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        v.stack("film", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.bleed_begin(v)
+            act_matrix(f, mut stage, mut v, t)
+            act_overview(f, mut stage, v, t)
+            act_ai(f, mut stage, mut v, t)
+            act_reel(f, mut stage, v, t)
+            act_looks(f, mut stage, v, t)
+            act_trust(f, mut stage, v, t)
+            act_logo(f, mut stage, mut v, t)
+            stage.bleed_end(v)
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade {
+                log_contrast: 1.04, bloom_threshold: 1.08, bloom_intensity: 0.06, star_intensity: 0.0
+                bloom_radius_px: 24.0, vignette: 0.14, grain: 0.01
+            }.with_grain_frame(sample.frame, 0))
+        }
+    }
+}
+
+priv const PLATES: [str; 14] = [
+    "overview-blocks", "overview-picked", "ai-live", "ai-findings",
+    "explore-map", "trends", "history",
+    "look-strizer", "look-nebula", "look-aurora", "look-neptune", "look-pulsar", "look-arabic",
+    "arabic-line"
+]
+
+priv fn build_scene(wav_path: Option<str>) -> bloodshot.Scene<Film> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let art = "target/strizer-art"
+    let _ = bloodshot.register_font_file("${art}/film-medium.ttf", 16u8)
+    let _ = bloodshot.register_font_file("${art}/film-semibold.ttf", 17u8)
+    let _ = bloodshot.register_font_file("${art}/film-bold.ttf", 18u8)
+    let rig = Film { lines: shape_lines(lines())? }
+
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Matrix")
+    let marks: [(u64, str); 9] = [
+        (SCAN, "Scan"), (OVERVIEW, "Overview"), (PICKED, "Picked"), (AI, "AI"),
+        (AI_DONE, "AIFindings"), (REEL, "Features"), (LOOKS, "Themes"), (TRUST, "Trust"), (LOGO, "Logo")
+    ]
+    for (at, name) in marks { seq.seek(q(at)); let _ = seq.beat(name) }
+    let total = q(END)
+    seq.seek(total)
+
+    let clips: Vec<bloodshot.AudioClip> = match wav_path {
+        .Some(wav) => {
+            bloodshot.write_wav_i16(wav, soundtrack(total).buffer)?
+            [bloodshot.AudioClip.single(wav)]
+        }
+        .None => []
+    }
+
+    let images = Vec.with_capacity<bloodshot.ImageSpec>(14)
+    for i in 0..14 {
+        images.push(bloodshot.ImageSpec { slot: (i + 1).to_u32(), path: "${art}/${PLATES[i]}.png" })
+    }
+
+    bloodshot.Scene<Film> {
+        title: "Strizer", duration_ns: total, tl: seq.compile_timeline()?, rig: move rig
+        images: move images, audio: clips
+        spec: bloodshot.CanvasSpec { theme: ui.tokens.Theme.Dark, deep: true, ..bloodshot.CanvasSpec.hd1080p60() }
+        fonts: [
+            bloodshot.FontSpec { slot: 16u8, spec: "target/strizer-art/film-medium.ttf" }
+            bloodshot.FontSpec { slot: 17u8, spec: "target/strizer-art/film-semibold.ttf" }
+            bloodshot.FontSpec { slot: 18u8, spec: "target/strizer-art/film-bold.ttf" }
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        if !opts.uses_audio() {
+            return bloodshot.run_scene_cli(build_scene(.None)?, opts)
+        }
+        let wav = "target/strizer.wav"
+        bloodshot.run_scene_cli(build_scene(.Some(wav))?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("Strizer promo: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

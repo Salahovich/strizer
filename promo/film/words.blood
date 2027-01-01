@@ -1,0 +1,77 @@
+/// Shaped DM Sans typography for Strizer's promo film. Every line is shaped once at startup.
+namespace bloodshot.strizer
+
+priv struct Line { text: str, size: f32, slot: u8 }
+priv fn bold(text: str, size: f32) -> Line { Line { text: text.clone(), size, slot: 18u8 } }
+priv fn semi(text: str, size: f32) -> Line { Line { text: text.clone(), size, slot: 17u8 } }
+priv fn med(text: str, size: f32) -> Line { Line { text: text.clone(), size, slot: 16u8 } }
+
+priv fn lines() -> Vec<Line> {
+    [
+        bold("Your drive is full.", 48.0)
+        semi("But what's actually inside?", 30.0)
+        bold("1.6 million files. Scanned in 8 seconds.", 34.0)
+        semi("45.8 GB safe to delete", 24.0)
+        semi("2.2 GB free · 98% full", 24.0)
+        bold("See every gigabyte in one glance.", 34.0)
+        semi("Pick what is safe — know what stays.", 34.0)
+        bold("AI catches what rules miss.", 34.0)
+        semi("Physically locked to read-only.", 34.0)
+        med("11 READ-ONLY TOOLS", 13.0)
+        med("ZERO DELETE ACCESS", 13.0)
+        med("5 AI AGENTS · LOCAL MCP", 13.0)
+        bold("Explore every folder in a treemap.", 34.0)
+        bold("Forecast when your drive fills up.", 34.0)
+        bold("Track every byte reclaimed.", 34.0)
+        bold("Five themes. Light and dark.", 34.0)
+        bold("Deletes only what you pick.", 44.0)
+        bold("Recycle Bin by default.", 44.0)
+        bold("Fast. Open source. Zero telemetry.", 40.0)
+        bold("Strizer", 68.0)
+        med("See what fills your drive. Reclaim space without guessing.", 19.5)
+        semi("salahovich.github.io/strizer", 18.0)
+    ]
+}
+
+priv const T_FULL: u64 = 0
+priv const T_INSIDE: u64 = 1
+priv const T_SCANNED: u64 = 2
+priv const T_SAFE_NUM: u64 = 3
+priv const T_FULL_NUM: u64 = 4
+priv const T_OVERVIEW: u64 = 5
+priv const T_PICKED: u64 = 6
+priv const T_AI: u64 = 7
+priv const T_AI_LOCK: u64 = 8
+priv const T_BADGE1: u64 = 9
+priv const T_BADGE2: u64 = 10
+priv const T_BADGE3: u64 = 11
+priv const T_EXPLORE: u64 = 12
+priv const T_TRENDS: u64 = 13
+priv const T_HISTORY: u64 = 14
+priv const T_THEMES: u64 = 15
+priv const T_ONLY_PICK: u64 = 16
+priv const T_RECYCLE: u64 = 17
+priv const T_FAST: u64 = 18
+priv const T_BRAND: u64 = 19
+priv const T_TAGLINE: u64 = 20
+priv const T_URL: u64 = 21
+
+priv fn shape_lines(list: Vec<Line>) -> Vec<bloodshot.DisplayLine> needs { bloodshot.TextHost } fails { bloodshot.Error } {
+    let out = Vec.with_capacity<bloodshot.DisplayLine>(list.len())
+    for one in list {
+        let track: f32 = if one.size >= 40.0 { -0.032 } else if one.size >= 24.0 { -0.02 } else if one.size <= 14.0 { 0.06 } else { -0.008 }
+        out.push(bloodshot.DisplayLine.shape(one.text, bloodshot.DisplayFace { slot: one.slot, size_pt: one.size, tracking_em: track })?)
+    }
+    out
+}
+
+priv fn say(f: Film, mut st: bloodshot.Stage, vw: ui.View<bloodshot.PreviewMsg>, idx: u64, at: bloodshot.DisplaySpot, t: u64, from: u64, to: u64) {
+    if t < q(from) || t >= q(to + 2) { return }
+    bloodshot.MaskedRise {
+        since_s: since(t, from), exit_s: .Some(since(t, to - 2))
+        gap_s: 0.011, response_s: 0.46, out_response_s: 0.34
+    }.draw(mut st, vw, f.lines[idx], at)
+}
+
+priv fn left(x: f32, y: f32, ink: ui.Color) -> bloodshot.DisplaySpot { bloodshot.DisplaySpot { x, y, align: 0.0, ink } }
+priv fn center(y: f32, ink: ui.Color) -> bloodshot.DisplaySpot { bloodshot.DisplaySpot { x: 480.0, y, align: 0.5, ink } }

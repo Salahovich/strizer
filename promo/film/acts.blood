@@ -1,0 +1,314 @@
+/// Acts 1 to 5: The 160-block Crush & OpticalBeam Scan, Overview Blocks, Read-Only AI,
+/// 3D Feature Carousel (Explore / Trends / History), and 5-Theme + Arabic RTL Flip.
+namespace bloodshot.strizer
+
+priv const SLOT_OVERVIEW: u32 = 1u32
+priv const SLOT_PICKED: u32 = 2u32
+priv const SLOT_AI_LIVE: u32 = 3u32
+priv const SLOT_AI_DONE: u32 = 4u32
+priv const SLOT_EXPLORE: u32 = 5u32
+priv const SLOT_TRENDS: u32 = 6u32
+priv const SLOT_HISTORY: u32 = 7u32
+priv const SLOT_LOOK_BASE: u32 = 8u32
+priv const SLOT_AR_LINE: u32 = 14u32
+
+// ACT 1: 5x32 Interactive Blocks Matrix + OpticalBeam Scan Sweep (q(0) .. q(44))
+
+priv fn act_matrix(f: Film, mut st: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    if t >= q(OVERVIEW + 1) { return }
+    let scan_u = go(t, SCAN, 12, whip())
+    let leave = bloodshot.ease_at(bloodshot.Ease.exit(), part(t, OVERVIEW - 3, 3))
+    let fade = 1.0 - bloodshot.ramp(t, q(OVERVIEW - 1), q(1))
+    let gold_bg = go(t, SCAN + 2, 12, snap())
+    let red_pulse = (1.0 - go(t, SCAN, 5, snap())) * go(t, 12, 8, snap())
+    let bg_col = bloodshot.mix_color(ACCENT, ALERT, red_pulse * 0.55)
+    studio_bg(mut st, vw, bg_col, lerp(480.0, 560.0, scan_u), 1.05, gold_bg * 0.85)
+
+    // 5 rows x 32 cols = 160 crisp rounded storage blocks drawn as fast UI quads
+    let cols: u64 = 32
+    let rows: u64 = 5
+    let cw: f32 = 21.0
+    let ch: f32 = 23.0
+    let gap: f32 = 4.0
+    let grid_w = cols.to_f32() * cw + (cols - 1).to_f32() * gap
+    let grid_h = rows.to_f32() * ch + (rows - 1).to_f32() * gap
+    let gx0 = 480.0 - grid_w * 0.5
+    let gy0 = 258.0 - grid_h * 0.5
+    let beam_x = lerp(gx0 - 40.0, gx0 + grid_w + 40.0, scan_u)
+
+    let fill_prog = go(t, 1, 18, snap())
+    let filled_count = (fill_prog * 157.0)
+    let scale_out = 1.0 + 0.14 * leave
+
+    st.layer_begin(vw, bloodshot.gpu.LayerTransform {
+        anchor_x: 480.0, anchor_y: 260.0, sx: scale_out, sy: scale_out, ty: -36.0 * leave, opacity: fade
+    })
+    // Subtle dark tray behind the 5-row matrix
+    let tray = ui.Rect.new(gx0 - 18.0, gy0 - 18.0, grid_w + 36.0, grid_h + 36.0)
+    let _ = bloodshot.draw_panel(mut vw, "m_tray", tray, bloodshot.PanelSpec { radius: 14.0, fill: SURFACE })
+    for r in 0..rows {
+        for c in 0..cols {
+            let idx = r * cols + c
+            let x = gx0 + c.to_f32() * (cw + gap)
+            let y = gy0 + r.to_f32() * (ch + gap)
+            let active = idx.to_f32() < filled_count
+            let swept = t >= q(SCAN) && (x + cw * 0.5) <= beam_x
+            let col: ui.Color = if !active {
+                TRACK
+            } else if swept {
+                if c >= 22 && c < 28 && r >= 1 { GOLD }
+                else if c >= 28 && r >= 2 { GOLD_DIM }
+                else if c >= 29 && r < 2 { TRACK }
+                else { ACCENT }
+            } else {
+                if c >= 24 && r >= 2 { bloodshot.mix_color(ACCENT, ALERT, 0.8) }
+                else { ACCENT }
+            }
+            let pop = if swept && c >= 22 && c < 28 && r >= 1 {
+                let d = (beam_x - (x + cw * 0.5)) / 50.0
+                if d >= 0.0 && d < 1.0 { 1.0 - d } else { 0.0 }
+            } else { 0.0 }
+            let ink = bloodshot.mix_color(col, GOLD_HI, pop * 0.85)
+            let _ = bloodshot.draw_panel(mut vw, "b_${idx}", ui.Rect.new(x, y, cw, ch), bloodshot.PanelSpec { radius: 4.0, fill: ink })
+        }
+    }
+    st.layer_end(vw)
+
+    // Laser OpticalBeam sweep across the matrix at q(SCAN)
+    if t >= q(SCAN) && t < q(SCAN + 14) {
+        let b_alpha = bloodshot.ramp(t, q(SCAN), bloodshot.ms(50)) * (1.0 - bloodshot.ramp(t, q(SCAN + 11), q(3)))
+        let flare = bloodshot.gpu.FLARE_ERUPT * (1.0 - 0.35 * scan_u)
+        layer(mut st, vw, b_alpha)
+        let bx = beam_x
+        let bar = ui.Rect.new(bx - 1.5, gy0 - 26.0, 3.0, grid_h + 52.0)
+        let _ = bloodshot.draw_panel(mut vw, "beam_core", bar, bloodshot.PanelSpec { radius: 1.5, fill: GOLD_HI })
+        st.shader(
+            bloodshot.gpu.optical_beam_rect(gx0 - 30.0, gy0 + grid_h * 0.5, grid_w + 60.0, 96.0)
+            bloodshot.gpu.ShaderKind.beam(scan_u, flare, GOLD, true)
+            since(t, SCAN), b_alpha * 0.85
+        )
+        st.layer_end(vw)
+    }
+
+    // Headlines & live status readout
+    layer(mut st, vw, fade)
+    say(f, mut st, vw, T_FULL, center(114.0, INK), t, 2, SCAN - 1)
+    say(f, mut st, vw, T_INSIDE, center(156.0, SOFT), t, 9, SCAN - 1)
+    say(f, mut st, vw, T_FULL_NUM, center(418.0, ALERT), t, 12, SCAN - 1)
+    say(f, mut st, vw, T_SCANNED, center(126.0, INK), t, SCAN + 4, OVERVIEW - 1)
+    say(f, mut st, vw, T_SAFE_NUM, center(418.0, GOLD_HI), t, SCAN + 6, OVERVIEW - 1)
+    st.layer_end(vw)
+}
+
+// ACT 2: Strizer Overview (Blocks view -> Picked projection) (q(44) .. q(84))
+
+priv fn act_overview(f: Film, mut st: bloodshot.Stage, vw: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    if t < q(OVERVIEW) || t >= q(AI + 1) { return }
+    let come = spring(t, OVERVIEW, 0.55, 0.82)
+    let leave = bloodshot.ease_at(bloodshot.Ease.exit(), part(t, AI - 3, 3))
+    let pick_u = go(t, PICKED, 4, snap())
+    let press = bloodshot.impact_push(since(t, PICKED), 0.45)
+    let view = ui.Rect.new(52.0, 102.0, 856.0, 412.0)
+
+    studio_bg(mut st, vw, ACCENT, lerp(420.0, 560.0, pick_u), 1.0, 0.45 + 0.55 * pick_u)
+
+    let sway = 2.2 * std.f32.sin(since(t, OVERVIEW) * 0.9)
+    let c = Card3 {
+        x: -720.0 * leave, y: 36.0 + 360.0 * (1.0 - come)
+        z: -480.0 * (1.0 - come) - 38.0 * press - 260.0 * leave
+        yaw: -10.0 * (1.0 - come) + sway + 38.0 * leave
+        pitch: -28.0 * (1.0 - come) + 4.0
+    }
+    let z = lerp(0.764, 0.79, go(t, OVERVIEW + 8, 12, whip()))
+    let ax = lerp(560.0, 572.0, go(t, OVERVIEW + 8, 12, whip()))
+    let ay = lerp(352.0, 336.0, go(t, OVERVIEW + 8, 12, whip()))
+    let alpha = ui.clamp01(since(t, OVERVIEW) * 8.0) * (1.0 - bloodshot.ramp(t, q(AI - 1), q(1)))
+    let rim = bloodshot.mix_color(EDGE, GOLD, pick_u * 0.7)
+
+    if pick_u < 0.999 {
+        screen_zoom(mut st, vw, SLOT_OVERVIEW, view, ax, ay, z, c, rim, alpha * (1.0 - pick_u))
+    }
+    if pick_u > 0.001 {
+        screen_zoom(mut st, vw, SLOT_PICKED, view, ax, ay, z, c, rim, alpha * pick_u)
+    }
+
+    // Gold highlight ring cleanly framing the Hero "45.8 GB safe to delete" + picked pill
+    if t >= q(PICKED) && t < q(AI - 2) {
+        let pulse = spring(t, PICKED, 0.45, 0.65)
+        let box = ui.Rect.new(234.0, 154.0, 502.0, 86.0)
+        layer(mut st, vw, ui.clamp01(pulse * 1.3) * (1.0 - bloodshot.ramp(t, q(PICKED + 14), q(4))))
+        ring(mut st, grown(box, 20.0 * (1.0 - pulse)), 14.0, 2.2, GOLD_HI, 0.92)
+        stand(mut st, view, 14.0, c)
+        st.layer_end(vw)
+    }
+
+    layer(mut st, vw, 1.0)
+    say(f, mut st, vw, T_OVERVIEW, left(54.0, 68.0, INK), t, OVERVIEW + 2, PICKED - 1)
+    say(f, mut st, vw, T_PICKED, left(54.0, 68.0, GOLD_HI), t, PICKED, AI - 1)
+    st.layer_end(vw)
+}
+
+// ACT 3: Inline Read-Only AI Hero & Guardrail Pills (q(84) .. q(124))
+
+priv fn act_ai(f: Film, mut st: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    if t < q(AI) || t >= q(REEL + 1) { return }
+    let come = spring(t, AI, 0.54, 0.8)
+    let leave = bloodshot.ease_at(bloodshot.Ease.exit(), part(t, REEL - 3, 3))
+    let done_u = go(t, AI_DONE, 4, snap())
+    let alpha = ui.clamp01(since(t, AI) * 8.0) * (1.0 - bloodshot.ramp(t, q(REEL - 1), q(1)))
+
+    studio_bg(mut st, vw, ACCENT_HI, 380.0, 1.15, 0.3 + 0.65 * done_u)
+
+    // Left-anchored angled Strizer window showing AI working -> AI findings
+    let view = ui.Rect.new(44.0, 108.0, 668.0, 396.0)
+    let sway = 2.0 * std.f32.sin(since(t, AI) * 1.0)
+    let c = Card3 {
+        x: -96.0 + 480.0 * (1.0 - come) - 680.0 * leave
+        y: 36.0 + 80.0 * (1.0 - come)
+        z: -420.0 * (1.0 - come) - 240.0 * leave
+        yaw: 11.0 + sway - 35.0 * (1.0 - come) + 40.0 * leave
+        pitch: 3.0
+    }
+    let rim = bloodshot.mix_color(ACCENT_HI, GOLD, done_u * 0.75)
+    if done_u < 0.999 {
+        screen_zoom(mut st, vw, SLOT_AI_LIVE, view, 680.0, 386.0, 0.78, c, rim, alpha * (1.0 - done_u))
+    }
+    if done_u > 0.001 {
+        screen_zoom(mut st, vw, SLOT_AI_DONE, view, 680.0, 376.0, 0.78, c, rim, alpha * done_u)
+    }
+
+    // Three floating guardrail badges on the right
+    let b_x: f32 = 724.0
+    let b_w: f32 = 204.0
+    for i in 0..3 {
+        let cu = AI + 6 + 4 * i
+        if t < q(cu) { continue }
+        let sp = spring(t, cu, 0.45, 0.75)
+        let by = 188.0 + 78.0 * i.to_f32()
+        let bx = b_x + 90.0 * (1.0 - sp) + 260.0 * leave
+        let b_alpha = ui.clamp01(sp) * alpha
+        let pill = ui.Rect.new(bx, by, b_w, 54.0)
+        let accent_bar = if i == 1 { GOLD } else { ACCENT_HI }
+        layer(mut st, vw, b_alpha)
+        let _ = bloodshot.draw_panel(mut vw, "guard_bg_${i}", pill, bloodshot.PanelSpec { radius: 10.0, fill: SURFACE })
+        let _ = bloodshot.draw_panel(mut vw, "guard_bar_${i}", ui.Rect.new(bx + 10.0, by + 13.0, 4.0, 28.0), bloodshot.PanelSpec { radius: 2.0, fill: accent_bar })
+        ring(mut st, pill, 10.0, 1.0, bloodshot.mix_color(EDGE, accent_bar, 0.45), 0.9)
+        let line_idx = T_BADGE1 + i
+        let scale: f32 = if i == 2 { 0.84 } else { 0.9 }
+        f.lines[line_idx].draw(mut st, bloodshot.DisplaySpot { x: bx + 22.0, y: by + 32.0, align: 0.0, scale, ink: if i == 1 { GOLD_HI } else { INK } })
+        st.layer_end(vw)
+    }
+
+    layer(mut st, vw, 1.0)
+    say(f, mut st, vw, T_AI, left(46.0, 68.0, INK), t, AI + 2, AI_DONE - 1)
+    say(f, mut st, vw, T_AI_LOCK, left(46.0, 68.0, GOLD_HI), t, AI_DONE, REEL - 1)
+    st.layer_end(vw)
+}
+
+// ACT 4: 3D Record-Shelf Feature Carousel — Explore / Trends / History (q(124) .. q(168))
+
+priv const REEL_CARDS: u64 = 3
+priv const REEL_EACH: u64 = 14
+
+priv fn act_reel(f: Film, mut st: bloodshot.Stage, vw: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    if t < q(REEL) || t >= q(LOOKS + 1) { return }
+    studio_bg(mut st, vw, ACCENT, 480.0, 1.05, 0.4)
+
+    let front = -1.0 + spring(t, REEL, 0.52, 0.82)
+    for i in 1..REEL_CARDS { front += spring(t, REEL + REEL_EACH * i - 1, 0.52, 0.82) }
+    front += 1.2 * bloodshot.ease_at(bloodshot.Ease.exit(), part(t, LOOKS - 3, 3))
+    let near = ui.clamp01(front / 2.0) * 2.0
+
+    // Depth-sorted farthest to nearest
+    for step in 0..REEL_CARDS {
+        let best: u64 = 0
+        let far: f32 = -1.0
+        for i in 0..REEL_CARDS {
+            let d = (i.to_f32() - near).abs()
+            let rank: u64 = 0
+            for j in 0..REEL_CARDS {
+                if j != i {
+                    let e = (j.to_f32() - near).abs()
+                    if e > d || (e == d && j > i) { rank += 1 }
+                }
+            }
+            if rank == step { best = i; far = d }
+        }
+        if far < 0.0 { continue }
+        let u = best.to_f32() - front
+        if u.abs() > 2.2 { continue }
+        let side: f32 = if u < 0.0 { -1.0 } else { 1.0 }
+        let n = ui.clamp01(u.abs())
+        let extra = std.num.max<f32>(u.abs() - 1.0, 0.0)
+        let sway = 2.6 * std.f32.sin(since(t, REEL) * 1.1 + best.to_f32())
+        let c = Card3 {
+            x: side * (620.0 * n + 320.0 * extra)
+            y: 42.0 + 12.0 * n
+            z: -580.0 * n - 240.0 * extra
+            yaw: -side * 42.0 * n + sway * (1.0 - n)
+            pitch: 3.0 * (1.0 - n)
+        }
+        let slot: u32 = if best == 0 { SLOT_EXPLORE } else if best == 1 { SLOT_TRENDS } else { SLOT_HISTORY }
+        let rim = if best == 1 { GOLD } else { EDGE }
+        let alpha = 1.0 - ui.clamp01((u.abs() - 1.35) / 0.65)
+        screen_card(mut st, vw, slot, 690.0, c, rim, 0.52 * n, alpha)
+    }
+
+    for i in 0..REEL_CARDS {
+        let from = REEL + REEL_EACH * i
+        layer(mut st, vw, 1.0)
+        say(f, mut st, vw, T_EXPLORE + i, center(76.0, INK), t, from + (if i == 0 { 1 } else { 0 }), from + REEL_EACH)
+        st.layer_end(vw)
+    }
+}
+
+// ACT 5: Five 2-Color Themes + Arabic RTL 3D Flip Showcase (q(168) .. q(200))
+
+priv const FACES: u64 = 6
+priv fn face_glow(i: u64) -> ui.Color {
+    if i == 1 { ui.Color.srgb(214u8, 58u8, 132u8, 1.0) }
+    else if i == 2 { ui.Color.srgb(16u8, 148u8, 95u8, 1.0) }
+    else if i == 3 { ui.Color.srgb(14u8, 142u8, 168u8, 1.0) }
+    else if i == 4 { ui.Color.srgb(141u8, 82u8, 246u8, 1.0) }
+    else { ACCENT }
+}
+priv fn face_at(i: u64) -> u64 { if i == 5 { LOOKS + 18 } else { LOOKS + 4 * i } }
+
+priv fn act_looks(f: Film, mut st: bloodshot.Stage, vw: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    if t < q(LOOKS) || t >= q(TRUST + 1) { return }
+    let now: u64 = 0
+    for i in 1..FACES { if t >= q(face_at(i)) { now = i } }
+    let dur: u64 = if now == 5 { 6 } else { 3 }
+    let u = if now == 0 { 1.0 } else { go(t, face_at(now), dur, whip()) }
+    let turn = 180.0 * u
+    let shown = if u < 0.5 { now - 1 } else { now }
+    let come = spring(t, LOOKS, 0.52, 0.78)
+    let leave = bloodshot.ease_at(bloodshot.Ease.exit(), part(t, TRUST - 2, 2))
+    let prev = if now == 0 { 0 } else { now - 1 }
+
+    let glow = bloodshot.mix_color(face_glow(prev), face_glow(now), u)
+    studio_bg(mut st, vw, glow, 480.0, 1.65, 0.35)
+
+    let sway = 2.4 * std.f32.sin(since(t, LOOKS) * 1.3)
+    let lift = std.f32.sin(3.1415927 * u)
+    let c = Card3 {
+        y: 44.0 + 460.0 * (1.0 - come) + 520.0 * leave
+        z: -190.0 * lift - 480.0 * (1.0 - come)
+        yaw: (if u < 0.5 { turn } else { turn - 180.0 }) + sway
+        pitch: -36.0 * (1.0 - come) + 38.0 * leave
+    }
+    screen_card(mut st, vw, SLOT_LOOK_BASE + shown.to_u32(), 692.0, c, bloodshot.mix_color(EDGE, glow, 0.5), 0.0, 1.0)
+
+    layer(mut st, vw, 1.0)
+    say(f, mut st, vw, T_THEMES, center(68.0, INK), t, LOOKS + 1, LOOKS + 18)
+    st.layer_end(vw)
+
+    // Native Arabic RTL headline sweeps in right-to-left on the Arabic flip
+    let ar_rect = ui.Rect.new(290.0, 30.0, 380.0, 52.0)
+    let ar_w = ar_rect.w * go(t, LOOKS + 20, 5, snap())
+    layer(mut st, vw, 1.0 - bloodshot.ramp(t, q(TRUST - 3), q(2)))
+    if ar_w > 0.5 {
+        st.image_clipped(SLOT_AR_LINE, ar_rect, ui.Rect.new(ar_rect.right() - ar_w, ar_rect.y, ar_w, ar_rect.h), 1.0, false)
+    }
+    st.layer_end(vw)
+}

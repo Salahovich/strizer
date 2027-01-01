@@ -1,0 +1,41 @@
+/// Master 112.5 BPM beat clock for Strizer's promo film.
+/// At 112.5 BPM, one sixteenth note is 133.333 ms = exactly 8 frames at 60 fps.
+namespace bloodshot.strizer
+
+priv fn q(n: u64) -> u64 { bloodshot.BeatGrid.new(450.0).beat_ns(n) }
+priv fn beats(t: u64) -> f32 { (t.to_f64() * 7.5 / 1_000_000_000.0).to_f32() }
+priv fn part(t: u64, from: u64, len: u64) -> f32 { bloodshot.ramp(t, q(from), q(len)) }
+priv fn go(t: u64, from: u64, len: u64, e: bloodshot.Ease) -> f32 { bloodshot.ease_at(e, part(t, from, len)) }
+priv fn since(t: u64, from: u64) -> f32 { ((t.to_f64() - q(from).to_f64()) / 1_000_000_000.0).to_f32() }
+priv fn spring(t: u64, from: u64, response: f32, damping: f32) -> f32 { bloodshot.type_spring(since(t, from), response, damping) }
+priv fn snap() -> bloodshot.Ease { bloodshot.Ease.snap() }
+priv fn whip() -> bloodshot.Ease { bloodshot.Ease.whip() }
+priv fn lerp(a: f32, b: f32, u: f32) -> f32 { a + (b - a) * u }
+
+// Brand palette (exact Strizer dark tokens from frontend/src/styles/base.css)
+priv const BG_DEEP: ui.Color = ui.Color.srgb(5u8, 6u8, 10u8, 1.0)
+priv const SURFACE: ui.Color = ui.Color.srgb(17u8, 19u8, 25u8, 1.0)
+priv const TRACK: ui.Color = ui.Color.srgb(30u8, 33u8, 42u8, 1.0)
+priv const EDGE: ui.Color = ui.Color.srgb(56u8, 68u8, 98u8, 1.0)
+priv const INK: ui.Color = ui.Color.srgb(245u8, 245u8, 247u8, 1.0)
+priv const SOFT: ui.Color = ui.Color.srgb(184u8, 191u8, 206u8, 1.0)
+priv const ACCENT: ui.Color = ui.Color.srgb(52u8, 107u8, 241u8, 1.0)
+priv const ACCENT_HI: ui.Color = ui.Color.srgb(112u8, 154u8, 255u8, 1.0)
+priv const GOLD: ui.Color = ui.Color.srgb(235u8, 168u8, 52u8, 1.0)
+priv const GOLD_HI: ui.Color = ui.Color.srgb(246u8, 196u8, 94u8, 1.0)
+priv const GOLD_DIM: ui.Color = ui.Color.srgb(107u8, 78u8, 30u8, 1.0)
+priv const ALERT: ui.Color = ui.Color.srgb(245u8, 66u8, 78u8, 1.0)
+
+// Act timeline cues in sixteenths (240 sixteenths = 32.0 s = 1,920 frames @ 60 fps)
+priv const MATRIX: u64 = 0
+priv const SCAN: u64 = 24
+priv const CLEAR: u64 = 34
+priv const OVERVIEW: u64 = 44
+priv const PICKED: u64 = 64
+priv const AI: u64 = 84
+priv const AI_DONE: u64 = 104
+priv const REEL: u64 = 124
+priv const LOOKS: u64 = 168
+priv const TRUST: u64 = 200
+priv const LOGO: u64 = 216
+priv const END: u64 = 240

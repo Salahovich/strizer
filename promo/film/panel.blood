@@ -1,0 +1,148 @@
+/// Fast 2.5D perspective cards, luminous studio backdrop, rounded rings, and pill badges.
+namespace bloodshot.strizer
+
+priv const AWAY: f32 = 1480.0
+
+@derive(Copy)
+priv struct Card3 {
+    x: f32 = 0.0, y: f32 = 0.0, z: f32 = 0.0
+    yaw: f32 = 0.0, pitch: f32 = 0.0
+    all_yaw: f32 = 0.0, all_pitch: f32 = 0.0, all_z: f32 = 0.0
+}
+
+priv fn v3(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.V3 { x, y, z } }
+
+priv fn turned(p: bloodshot.V3, yaw: f32, pitch: f32) -> bloodshot.V3 {
+    let a = pitch * 0.01745329
+    let b = yaw * 0.01745329
+    let y = p.y * std.f32.cos(a) - p.z * std.f32.sin(a)
+    let z = p.y * std.f32.sin(a) + p.z * std.f32.cos(a)
+    v3(p.x * std.f32.cos(b) + z * std.f32.sin(b), y, z * std.f32.cos(b) - p.x * std.f32.sin(b))
+}
+
+priv fn seen(c: Card3, u: f32, w: f32) -> ui.canvas.Pt {
+    let own = turned(v3(u, w, 0.0), c.yaw, c.pitch).add(v3(c.x, c.y, c.z))
+    let p = turned(own, c.all_yaw, c.all_pitch)
+    let k = AWAY / std.num.max<f32>(AWAY - p.z - c.all_z, 80.0)
+    ui.canvas.Pt.new(480.0 + p.x * k, 270.0 + p.y * k)
+}
+
+priv fn grown(r: ui.Rect, by: f32) -> ui.Rect { ui.Rect.new(r.x - by, r.y - by, r.w + 2.0 * by, r.h + 2.0 * by) }
+
+priv fn around(r: ui.Rect, radius: f32, i: u64) -> ui.canvas.Pt {
+    let side = i / 9
+    let a = 3.1415927 + 1.5707963 * (side.to_f32() + (i % 9).to_f32() / 8.0)
+    let cx = if side == 0 || side == 3 { r.x + radius } else { r.x + r.w - radius }
+    let cy = if side < 2 { r.y + radius } else { r.y + r.h - radius }
+    ui.canvas.Pt.new(cx + radius * std.f32.cos(a), cy + radius * std.f32.sin(a))
+}
+
+priv fn block(mut st: bloodshot.Stage, r: ui.Rect, radius: f32, ink: ui.Color, alpha: f32) {
+    if alpha <= 0.002 { return }
+    let pts: [ui.canvas.Pt; 36] = [ui.canvas.Pt.new(0.0, 0.0); 36]
+    let rad = std.num.min<f32>(std.num.max<f32>(radius, 0.01), std.num.min<f32>(r.w, r.h) * 0.49)
+    for i in 0..36 { pts[i] = around(r, rad, i) }
+    st.fill_polygon(pts, ink, alpha)
+}
+
+priv fn ring(mut st: bloodshot.Stage, r: ui.Rect, radius: f32, width: f32, ink: ui.Color, alpha: f32) {
+    if alpha <= 0.002 { return }
+    let inner = grown(r, -width)
+    let close = std.num.max<f32>(radius - width, 0.5)
+    for i in 0..36 {
+        let a = around(inner, close, i)
+        let b = around(r, radius, i)
+        let c = around(r, radius, (i + 1) % 36)
+        let d = around(inner, close, (i + 1) % 36)
+        st.tri(ui.engine.tri_solid(a.x, a.y, b.x, b.y, c.x, c.y, ink, alpha, ui.engine.NO_CLIP, ui.engine.TRI_SHARP_AB | ui.engine.TRI_SHARP_CA))
+        st.tri(ui.engine.tri_solid(a.x, a.y, c.x, c.y, d.x, d.y, ink, alpha, ui.engine.NO_CLIP, ui.engine.TRI_SHARP_AB | ui.engine.TRI_SHARP_BC))
+    }
+}
+
+priv fn stand(mut st: bloodshot.Stage, r: ui.Rect, radius: f32, c: Card3) {
+    let k = st.output.scale.factor().to_f32()
+    st.layer_effect(bloodshot.gpu.LayerEffect.mask(bloodshot.gpu.Mask {
+        shape: bloodshot.gpu.MaskShape.RoundedBox
+        center_x_px: (r.x + r.w * 0.5) * k, center_y_px: (r.y + r.h * 0.5) * k
+        half_width_px: r.w * 0.5 * k, half_height_px: r.h * 0.5 * k, corner_radius_px: radius * k
+    }))
+    let src = ui.Rect.new((r.x - 1.0) * k, (r.y - 1.0) * k, (r.w + 2.0) * k, (r.h + 2.0) * k)
+    let corners: [ui.canvas.Pt; 4] = [
+        seen(c, -r.w * 0.5 - 1.0, -r.h * 0.5 - 1.0)
+        seen(c, r.w * 0.5 + 1.0, -r.h * 0.5 - 1.0)
+        seen(c, r.w * 0.5 + 1.0, r.h * 0.5 + 1.0)
+        seen(c, -r.w * 0.5 - 1.0, r.h * 0.5 + 1.0)
+    ]
+    for i in 0..4 { corners[i] = ui.canvas.Pt.new(corners[i].x * k, corners[i].y * k) }
+    st.layer_effect(bloodshot.gpu.LayerEffect.corner_pin(src, corners))
+}
+
+priv fn layer(mut st: bloodshot.Stage, vw: ui.View<bloodshot.PreviewMsg>, alpha: f32) {
+    st.layer_begin(vw, bloodshot.gpu.LayerTransform { opacity: ui.clamp01(alpha) })
+}
+
+/// Draws a full captured Strizer window (`slot`, 1120x704 aspect) as a crisp 3D-tilted card.
+priv fn screen_card(mut st: bloodshot.Stage, vw: ui.View<bloodshot.PreviewMsg>, slot: u32, w: f32, c: Card3, rim: ui.Color, dim: f32, alpha: f32) {
+    if alpha <= 0.003 { return }
+    let h = w * 704.0 / 1120.0
+    let r = ui.Rect.new(480.0 - w * 0.5, 270.0 - h * 0.5, w, h)
+    let rad = 12.0 * (w / 720.0)
+    layer(mut st, vw, alpha)
+    st.image_clipped(slot, r, r, 1.0, false)
+    stand(mut st, r, rad, c)
+    st.layer_end(vw)
+    // Specular edge rim
+    layer(mut st, vw, alpha)
+    ring(mut st, r, rad, 1.1, rim, 0.85)
+    stand(mut st, r, rad, c)
+    st.layer_end(vw)
+    if dim > 0.003 {
+        layer(mut st, vw, alpha * dim)
+        block(mut st, grown(r, 1.5), rad, BG_DEEP, 1.0)
+        stand(mut st, grown(r, 0.5), rad, c)
+        st.layer_end(vw)
+    }
+}
+
+/// Draws a zoomed viewport slice of a Strizer screen (`slot`) with smooth camera pan/zoom.
+priv fn screen_zoom(mut st: bloodshot.Stage, vw: ui.View<bloodshot.PreviewMsg>, slot: u32, view: ui.Rect, ax: f32, ay: f32, zoom: f32, c: Card3, rim: ui.Color, alpha: f32) {
+    if alpha <= 0.003 { return }
+    let img_w = 1120.0 * zoom
+    let img_h = 704.0 * zoom
+    let dst = ui.Rect.new(view.x + view.w * 0.5 - ax * zoom, view.y + view.h * 0.5 - ay * zoom, img_w, img_h)
+    layer(mut st, vw, alpha)
+    st.image_clipped(slot, dst, view, 1.0, false)
+    stand(mut st, view, 14.0, c)
+    st.layer_end(vw)
+    layer(mut st, vw, alpha)
+    ring(mut st, view, 14.0, 1.1, rim, 0.9)
+    stand(mut st, view, 14.0, c)
+    st.layer_end(vw)
+}
+
+/// Atmospheric studio backdrop with a dual-pole ambient glow (accent + optional gold warmth).
+priv fn studio_bg(mut st: bloodshot.Stage, vw: ui.View<bloodshot.PreviewMsg>, glow: ui.Color, gx: f32, strength: f32, gold_amt: f32) {
+    layer(mut st, vw, 1.0)
+    for row in 0..9 {
+        for col in 0..16 {
+            let a = ui.canvas.Pt.new(-6.0 + 61.0 * col.to_f32(), -6.0 + 62.0 * row.to_f32())
+            let b = ui.canvas.Pt.new(a.x + 61.0, a.y + 62.0)
+            let c0 = bg_lit(glow, gx, strength, gold_amt, a.x, a.y)
+            let c1 = bg_lit(glow, gx, strength, gold_amt, b.x, a.y)
+            let c2 = bg_lit(glow, gx, strength, gold_amt, b.x, b.y)
+            let c3 = bg_lit(glow, gx, strength, gold_amt, a.x, b.y)
+            st.fill_quad_gradient([a, ui.canvas.Pt.new(b.x, a.y), b, ui.canvas.Pt.new(a.x, b.y)], [c0, c1, c2, c3])
+        }
+    }
+    st.layer_end(vw)
+}
+
+priv fn bg_lit(glow: ui.Color, gx: f32, strength: f32, gold_amt: f32, px: f32, py: f32) -> ui.Color {
+    let u = (px - gx) / 580.0
+    let w = (py + 40.0) / 400.0
+    let base = bloodshot.mix_color(BG_DEEP, glow, ui.clamp01(0.22 * strength * std.f32.exp(-(u * u + w * w) * 1.15)))
+    if gold_amt <= 0.002 { return base }
+    let gu = (px - 760.0) / 420.0
+    let gw = (py - 460.0) / 340.0
+    bloodshot.mix_color(base, GOLD, ui.clamp01(0.14 * gold_amt * std.f32.exp(-(gu * gu + gw * gw) * 1.35)))
+}
