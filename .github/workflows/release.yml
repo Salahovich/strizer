@@ -55,10 +55,32 @@ jobs:
     env:
       NUMBER: ${{ needs.version.outputs.number }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release
           path: dist-release
+      - name: Sign update feed (latest.json)
+        env:
+          STRIZER_UPDATE_KEY: ${{ secrets.STRIZER_UPDATE_KEY }}
+        run: |
+          if [ -z "$STRIZER_UPDATE_KEY" ]; then
+            echo "::warning::The secret STRIZER_UPDATE_KEY is not set; skipping signed latest.json feed."
+            exit 0
+          fi
+          setup="dist-release/Strizer-${NUMBER}-windows-amd64-setup.exe"
+          go run ./cmd/release feed \
+            -version "${NUMBER}" \
+            -url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${NUMBER}" \
+            -file "${setup}" \
+            -changelog CHANGELOG.md \
+            -out dist-release/latest.json
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -72,17 +94,17 @@ jobs:
         run: |
           setup="Strizer-${NUMBER}-windows-amd64-setup.exe"
           sha=$(tr -d '\r' < dist-release/SHA256SUMS.txt | awk -v f="${setup}" '$2 == f || $2 == "*"f {print $1; exit}')
-          cat > notes.md <<EOF
-          ## Strizer ${NUMBER}
-
-          Fast, safe storage optimizer for Windows with deterministic cleanup rules, gentle background storage monitoring, and read-only AI agents.
-
-          ### Download
-          - **\`${setup}\`** — Windows 10/11 installer (per-user, no administrator rights required, includes Start Menu shortcut and clean uninstaller).
-          - **\`Strizer-${NUMBER}-windows-amd64.zip\`** — Zipped standalone executable.
-
-          **SHA-256 (\`${setup}\`):** \`${sha}\`
-          EOF
+          whats_new=$(go run ./cmd/release notes -version "${NUMBER}" -changelog CHANGELOG.md || true)
+          {
+            printf '## Strizer %s\n\n' "${NUMBER}"
+            if [ -n "$whats_new" ]; then
+              printf '### What'\''s new\n%s\n\n' "$whats_new"
+            fi
+            printf '### Download\n'
+            printf -- '- **`%s`** — Windows 10/11 installer (per-user, no administrator rights required, includes Start Menu shortcut and clean uninstaller).\n' "${setup}"
+            printf -- '- **`Strizer-%s-windows-amd64.zip`** — Zipped standalone executable.\n\n' "${NUMBER}"
+            printf '**SHA-256 (`%s`):** `%s`\n' "${setup}" "${sha}"
+          } > notes.md
           gh release create "v${NUMBER}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \

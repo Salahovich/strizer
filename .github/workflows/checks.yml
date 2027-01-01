@@ -75,7 +75,7 @@ jobs:
             ./internal/advise ./internal/agent ./internal/clean ./internal/desk \
             ./internal/disk ./internal/dupes ./internal/engine ./internal/kinds \
             ./internal/leads ./internal/model ./internal/review ./internal/rules \
-            ./internal/scan ./internal/store ./internal/structure
+            ./internal/scan ./internal/store ./internal/structure ./internal/update
 
   build:
     name: Build Windows release
