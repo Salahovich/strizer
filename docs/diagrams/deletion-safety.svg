@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="218" viewBox="0 0 960 218" role="img" aria-label="Strizer deletion safety gates">
+  <title>Strizer deletion safety gates</title>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="0.85" fill="#e4e4e7"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#8e8e97" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t { font: 600 12.5px 'Segoe UI', system-ui, sans-serif; fill: #18181b; }
+      .s { font: 400 11px 'Segoe UI', system-ui, sans-serif; fill: #71717a; }
+      .b { font: 600 10.5px 'Segoe UI', system-ui, sans-serif; fill: #9a5900; }
+      .box { fill: #fff; stroke: #d4d4d8; stroke-width: 1.2; rx: 10; }
+      .accent { fill: #eef3ff; stroke: #1b4ed8; stroke-width: 1.5; rx: 10; }
+      .gold { fill: #fef7ea; stroke: #c27200; stroke-width: 1.5; rx: 10; }
+      .deny { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.2; rx: 8; }
+      .edge { fill: none; stroke: #8e8e97; stroke-width: 1.35; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="217" rx="12" fill="#fff" stroke="#e4e4e7"/>
+  <rect x="1" y="1" width="958" height="216" rx="12" fill="url(#dots)"/>
+
+  <path class="edge" d="M158 64 H192" marker-end="url(#arrow)"/>
+  <path class="edge" d="M336 64 H370" marker-end="url(#arrow)"/>
+  <path class="edge" d="M518 64 H552" marker-end="url(#arrow)"/>
+  <path class="edge" d="M700 64 H734" marker-end="url(#arrow)"/>
+
+  <path class="edge" d="M264 96 V136" marker-end="url(#arrow)"/>
+  <path class="edge" d="M444 96 V136" marker-end="url(#arrow)"/>
+  <path class="edge" d="M626 96 V136" marker-end="url(#arrow)"/>
+
+  <rect class="accent" x="20" y="32" width="138" height="64"/>
+  <text class="t" x="34" y="56">1. User Choice</text>
+  <text class="s" x="34" y="74">Scan node IDs only</text>
+  <text class="s" x="34" y="88">Never raw paths</text>
+
+  <rect class="box" x="192" y="32" width="144" height="64"/>
+  <text class="t" x="206" y="56">2. Revision &amp; Rule</text>
+  <text class="s" x="206" y="74">Matches live scan</text>
+  <text class="s" x="206" y="88">Blocks Keep/Advice</text>
+
+  <rect class="gold" x="370" y="32" width="148" height="64"/>
+  <text class="t" x="384" y="56">3. Path Guard</text>
+  <text class="s" x="384" y="74">Blocks Windows/Home</text>
+  <text class="s" x="384" y="88">Blocks symlink escape</text>
+
+  <rect class="box" x="552" y="32" width="148" height="64"/>
+  <text class="t" x="566" y="56">4. Freshness Check</text>
+  <text class="s" x="566" y="74">File unchanged on disk</text>
+  <text class="s" x="566" y="88">Kept copy still intact</text>
+
+  <rect class="gold" x="734" y="32" width="206" height="64"/>
+  <text class="t" x="748" y="56">5. Execute Deletion</text>
+  <text class="s" x="748" y="74">User files → Recycle Bin</text>
+  <text class="s" x="748" y="88">Caches → Erase / UAC helper</text>
+
+  <!-- Rejection branches -->
+  <rect class="deny" x="192" y="138" width="144" height="50"/>
+  <text class="t" x="206" y="160">Refuse (ErrOld)</text>
+  <text class="s" x="206" y="176">0 files touched</text>
+
+  <rect class="deny" x="370" y="138" width="148" height="50"/>
+  <text class="t" x="384" y="160">Guard Refusal</text>
+  <text class="s" x="384" y="176">.ssh, System32, links</text>
+
+  <rect class="deny" x="552" y="138" width="148" height="50"/>
+  <text class="t" x="566" y="160">Skipped Safely</text>
+  <text class="s" x="566" y="176">Modified / last copy</text>
+
+  <rect class="box" x="734" y="138" width="206" height="50"/>
+  <text class="b" x="748" y="160">Audit &amp; History Log</text>
+  <text class="s" x="748" y="176">Recorded by volume &amp; group</text>
+  <path class="edge" d="M837 96 V136" marker-end="url(#arrow)"/>
+</svg>

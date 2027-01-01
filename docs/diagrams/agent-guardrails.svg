@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="232" viewBox="0 0 960 232" role="img" aria-label="Strizer read-only AI agent guardrails">
+  <title>Strizer read-only AI agent guardrails</title>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="0.85" fill="#e4e4e7"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#8e8e97" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t { font: 600 12.5px 'Segoe UI', system-ui, sans-serif; fill: #18181b; }
+      .s { font: 400 11px 'Segoe UI', system-ui, sans-serif; fill: #71717a; }
+      .l { font: 500 10.5px 'Segoe UI', system-ui, sans-serif; fill: #52525b; }
+      .box { fill: #fff; stroke: #d4d4d8; stroke-width: 1.2; rx: 10; }
+      .accent { fill: #eef3ff; stroke: #1b4ed8; stroke-width: 1.5; rx: 10; }
+      .gold { fill: #fef7ea; stroke: #c27200; stroke-width: 1.5; rx: 10; }
+      .deny { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.2; rx: 8; }
+      .edge { fill: none; stroke: #8e8e97; stroke-width: 1.35; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="231" rx="12" fill="#fff" stroke="#e4e4e7"/>
+  <rect x="1" y="1" width="958" height="230" rx="12" fill="url(#dots)"/>
+
+  <path class="edge" d="M180 62 H214" marker-end="url(#arrow)"/>
+  <path class="edge" d="M370 62 H404" marker-end="url(#arrow)"/>
+  <path class="edge" d="M564 62 H598" marker-end="url(#arrow)"/>
+  <path class="edge" d="M754 62 H788" marker-end="url(#arrow)"/>
+  <path class="edge" d="M292 94 V142" marker-end="url(#arrow)"/>
+  <path class="edge" d="M676 94 V142" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="20" y="30" width="160" height="64"/>
+  <text class="t" x="34" y="54">Locked CLI Agent</text>
+  <text class="s" x="34" y="72">Claude, Codex, Gemini,</text>
+  <text class="s" x="34" y="86">Copilot, OpenCode</text>
+
+  <rect class="accent" x="214" y="30" width="156" height="64"/>
+  <text class="t" x="228" y="54">Process Watcher</text>
+  <text class="s" x="228" y="72">Allows strizer_* only</text>
+  <text class="s" x="228" y="86">Tracks tokens &amp; model</text>
+
+  <rect class="box" x="404" y="30" width="160" height="64"/>
+  <text class="t" x="418" y="54">MCP + Unix Socket</text>
+  <text class="s" x="418" y="72">11 read-only tools</text>
+  <text class="s" x="418" y="86">Metadata only (no reads)</text>
+
+  <rect class="gold" x="598" y="30" width="156" height="64"/>
+  <text class="t" x="612" y="54">desk.Drives + Temper</text>
+  <text class="s" x="612" y="72">No delete API by type</text>
+  <text class="s" x="612" y="86">Rule-disjoint &amp; safe→look</text>
+
+  <rect class="accent" x="788" y="30" width="152" height="64"/>
+  <text class="t" x="802" y="54">Overview Banner</text>
+  <text class="s" x="802" y="72">User picks &amp; confirms</text>
+  <text class="s" x="802" y="86">Only UI can delete</text>
+
+  <!-- Hard blocks -->
+  <rect class="deny" x="214" y="144" width="156" height="56"/>
+  <text class="t" x="228" y="166">Instant Kill Switch</text>
+  <text class="s" x="228" y="184">Any foreign tool (bash,</text>
+  <text class="s" x="228" y="196">write, edit) terminates</text>
+
+  <rect class="deny" x="598" y="144" width="156" height="56"/>
+  <text class="t" x="612" y="166">Compile-Time Guard</text>
+  <text class="s" x="612" y="184">structure_test fails if</text>
+  <text class="s" x="612" y="196">clean/os is imported</text>
+</svg>

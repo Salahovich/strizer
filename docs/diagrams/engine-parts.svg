@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="312" viewBox="0 0 960 312" role="img" aria-label="Strizer architecture packages">
+  <title>Strizer architecture packages</title>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="0.85" fill="#e4e4e7"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#8e8e97" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t { font: 600 13px 'Segoe UI', system-ui, sans-serif; fill: #18181b; }
+      .s { font: 400 11px 'Segoe UI', system-ui, sans-serif; fill: #71717a; }
+      .l { font: 500 10.5px 'Segoe UI', system-ui, sans-serif; fill: #52525b; }
+      .box { fill: #fff; stroke: #d4d4d8; stroke-width: 1.2; rx: 10; }
+      .accent { fill: #eef3ff; stroke: #1b4ed8; stroke-width: 1.6; rx: 10; }
+      .gold { fill: #fef7ea; stroke: #c27200; stroke-width: 1.5; rx: 10; }
+      .store { fill: #fafafa; stroke: #d4d4d8; stroke-width: 1.2; rx: 10; }
+      .edge { fill: none; stroke: #8e8e97; stroke-width: 1.35; }
+      .pill { fill: #fff; rx: 4; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="311" rx="12" fill="#fff" stroke="#e4e4e7"/>
+  <rect x="1" y="1" width="958" height="310" rx="12" fill="url(#dots)"/>
+
+  <!-- Edges -->
+  <path class="edge" d="M168 58 H236" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="edge" d="M368 58 H436" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="edge" d="M584 48 H662" marker-end="url(#arrow)"/>
+  <path class="edge" d="M584 68 H624 Q632 68 632 76 V136 Q632 144 640 144 H662" marker-end="url(#arrow)"/>
+  <path class="edge" d="M510 86 V118" marker-end="url(#arrow)"/>
+  <path class="edge" d="M510 174 V224" marker-end="url(#arrow)"/>
+  <path class="edge" d="M436 72 H408 Q400 72 400 80 V136 Q400 144 392 144 H368" marker-end="url(#arrow)"/>
+  <path class="edge" d="M798 58 H836" marker-end="url(#arrow)"/>
+  <path class="edge" d="M798 144 H818 Q826 144 826 136 V74 Q826 66 836 66" marker-end="url(#arrow)"/>
+  <path class="edge" d="M302 86 V118" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="edge" d="M302 174 V224" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="edge" d="M236 252 H168" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="edge" d="M368 252 H436" marker-end="url(#arrow)"/>
+  <path class="edge" d="M584 252 H662" marker-end="url(#arrow)"/>
+  <path class="edge" d="M730 224 V174" marker-end="url(#arrow)"/>
+
+  <!-- Row 1 -->
+  <rect class="box" x="24" y="30" width="144" height="56"/>
+  <text class="t" x="40" y="54">Interface</text>
+  <text class="s" x="40" y="72">React + TypeScript</text>
+
+  <rect class="box" x="236" y="30" width="132" height="56"/>
+  <text class="t" x="252" y="54">internal/app</text>
+  <text class="s" x="252" y="72">Wails v3 service</text>
+
+  <rect class="accent" x="436" y="30" width="148" height="56"/>
+  <text class="t" x="452" y="54">internal/engine</text>
+  <text class="s" x="452" y="72">State, jobs, monitor</text>
+
+  <rect class="box" x="662" y="30" width="136" height="56"/>
+  <text class="t" x="678" y="54">scan · rules · dupes</text>
+  <text class="s" x="678" y="72">Tree, 40+ rules, SHA-256</text>
+
+  <rect class="store" x="836" y="34" width="100" height="48"/>
+  <text class="t" x="852" y="56">Drives</text>
+  <text class="s" x="852" y="72">NTFS / Linux</text>
+
+  <!-- Row 2 -->
+  <rect class="box" x="236" y="118" width="132" height="56"/>
+  <text class="t" x="252" y="142">internal/desk</text>
+  <text class="s" x="252" y="160">Read-only Drives API</text>
+
+  <rect class="store" x="436" y="118" width="148" height="56"/>
+  <text class="t" x="452" y="142">internal/store</text>
+  <text class="s" x="452" y="160">Settings, history, sizes</text>
+
+  <rect class="gold" x="662" y="118" width="136" height="56"/>
+  <text class="t" x="678" y="142">internal/clean</text>
+  <text class="s" x="678" y="160">Guard, Recycle, UAC</text>
+
+  <!-- Row 3 -->
+  <rect class="box" x="24" y="224" width="144" height="56"/>
+  <text class="t" x="40" y="248">AI CLI / MCP apps</text>
+  <text class="s" x="40" y="266">Claude, OpenCode…</text>
+
+  <rect class="box" x="236" y="224" width="132" height="56"/>
+  <text class="t" x="252" y="248">agent · door</text>
+  <text class="s" x="252" y="266">MCP stdio + socket</text>
+
+  <rect class="box" x="436" y="224" width="148" height="56"/>
+  <text class="t" x="452" y="248">internal/review</text>
+  <text class="s" x="452" y="266">Locked CLI runners</text>
+
+  <rect class="box" x="662" y="224" width="136" height="56"/>
+  <text class="t" x="678" y="248">internal/disk</text>
+  <text class="s" x="678" y="266">Devices, bin, OS API</text>
+
+  <!-- Labels -->
+  <rect class="pill" x="178" y="48" width="48" height="16"/>
+  <text class="l" x="182" y="60">RPC/events</text>
+  <rect class="pill" x="380" y="48" width="44" height="16"/>
+  <text class="l" x="385" y="60">commands</text>
+  <rect class="pill" x="602" y="38" width="42" height="16"/>
+  <text class="l" x="606" y="50">read only</text>
+  <rect class="pill" x="596" y="135" width="52" height="16"/>
+  <text class="l" x="601" y="147">user clean</text>
+  <rect class="pill" x="484" y="94" width="52" height="16"/>
+  <text class="l" x="489" y="106">snapshots</text>
+  <rect class="pill" x="274" y="191" width="56" height="16"/>
+  <text class="l" x="279" y="203">11 tools</text>
+  <rect class="pill" x="178" y="243" width="48" height="16"/>
+  <text class="l" x="182" y="255">MCP stdio</text>
+</svg>

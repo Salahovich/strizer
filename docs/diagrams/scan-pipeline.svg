@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="196" viewBox="0 0 960 196" role="img" aria-label="Strizer continuous scan and trends pipeline">
+  <title>Strizer continuous scan and trends pipeline</title>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="0.85" fill="#e4e4e7"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#8e8e97" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t { font: 600 12.5px 'Segoe UI', system-ui, sans-serif; fill: #18181b; }
+      .s { font: 400 11px 'Segoe UI', system-ui, sans-serif; fill: #71717a; }
+      .box { fill: #fff; stroke: #d4d4d8; stroke-width: 1.2; rx: 10; }
+      .accent { fill: #eef3ff; stroke: #1b4ed8; stroke-width: 1.5; rx: 10; }
+      .gold { fill: #fef7ea; stroke: #c27200; stroke-width: 1.5; rx: 10; }
+      .edge { fill: none; stroke: #8e8e97; stroke-width: 1.35; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="195" rx="12" fill="#fff" stroke="#e4e4e7"/>
+  <rect x="1" y="1" width="958" height="194" rx="12" fill="url(#dots)"/>
+
+  <path class="edge" d="M174 60 H208" marker-end="url(#arrow)"/>
+  <path class="edge" d="M362 60 H396" marker-end="url(#arrow)"/>
+  <path class="edge" d="M556 60 H590" marker-end="url(#arrow)"/>
+  <path class="edge" d="M746 60 H780" marker-end="url(#arrow)"/>
+  <path class="edge" d="M476 92 V124" marker-end="url(#arrow)"/>
+  <path class="edge" d="M668 92 V124" marker-end="url(#arrow)"/>
+
+  <rect class="accent" x="20" y="28" width="154" height="64"/>
+  <text class="t" x="34" y="52">1. Parallel Walk</text>
+  <text class="s" x="34" y="70">Names, sizes, dates</text>
+  <text class="s" x="34" y="84">Hardlink dedup (0–80%)</text>
+
+  <rect class="box" x="208" y="28" width="154" height="64"/>
+  <text class="t" x="222" y="52">2. 40+ Rules</text>
+  <text class="s" x="222" y="70">Deterministic order</text>
+  <text class="s" x="222" y="84">Safe / Look / Keep</text>
+
+  <rect class="box" x="396" y="28" width="160" height="64"/>
+  <text class="t" x="410" y="52">3. Duplicate Pass</text>
+  <text class="s" x="410" y="70">Size → Partial → SHA-256</text>
+  <text class="s" x="410" y="84">Smooth finish (80–100%)</text>
+
+  <rect class="gold" x="590" y="28" width="156" height="64"/>
+  <text class="t" x="604" y="52">4. Daily Snapshot</text>
+  <text class="s" x="604" y="70">Used/free + folder sizes</text>
+  <text class="s" x="604" y="84">30-day rolling store</text>
+
+  <rect class="accent" x="780" y="28" width="160" height="64"/>
+  <text class="t" x="794" y="52">5. Trends &amp; Alerts</text>
+  <text class="s" x="794" y="70">30d/90d runway forecast</text>
+  <text class="s" x="794" y="84">Threshold notifications</text>
+
+  <rect class="box" x="396" y="126" width="160" height="48"/>
+  <text class="t" x="410" y="148">Gentle Monitor</text>
+  <text class="s" x="410" y="164">2 workers · never runs AI</text>
+
+  <rect class="box" x="590" y="126" width="156" height="48"/>
+  <text class="t" x="604" y="148">Overview &amp; Explore</text>
+  <text class="s" x="604" y="164">Instant in-memory tree</text>
+</svg>
