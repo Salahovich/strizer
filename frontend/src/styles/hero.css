@@ -103,6 +103,21 @@
   color: var(--go-text);
 }
 
+.hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.gauge-toggle button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  padding: 0;
+}
+
 .figures {
   display: flex;
   flex-wrap: wrap;

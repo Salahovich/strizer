@@ -1,5 +1,5 @@
-import { Check, RefreshCw, Sparkles } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Check, LayoutGrid, RefreshCw, Rows3, Sparkles } from 'lucide-react'
+import { type ReactNode, useRef, useState } from 'react'
 import type { Agents } from '../agents/useAgents'
 import { backend } from '../backend'
 import type { AppState, Verdict } from '../backend/types'
@@ -7,9 +7,19 @@ import { nameOf } from '../icons/DeviceIcon'
 import { driveName, formatBytes, formatFiles, formatPart } from '../lib/format'
 import { many, t } from '../lib/lang'
 import { type Baskets, type ChangeBaskets, type Line, lineCanGo, pickedOf, pickedSize, pickLine, scanOf, type Scope, totalsOf } from '../lib/storage'
-import { Gauge, type Look } from '../ui/Gauge'
+import { Gauge, type BlockSlice, type GaugeView, type Look } from '../ui/Gauge'
 import { run } from '../ui/run'
 import { CountedSize } from '../ui/Size'
+import { useSlidingMark } from '../ui/useSlidingMark'
+
+const VIEW_KEY = 'strizer.gaugeView'
+const initialGaugeView = (): GaugeView => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'blocks' ? 'blocks' : 'bar'
+  } catch {
+    return 'bar'
+  }
+}
 
 interface Props {
   state: AppState
@@ -27,6 +37,17 @@ interface Props {
 
 /** What is chosen in one look: how much is safe to delete, and how full it is. */
 export function Hero({ state, scope, agents, lines, baskets, onBaskets, picks, lit, children }: Props) {
+  const [gaugeView, setGaugeView] = useState<GaugeView>(initialGaugeView)
+  const viewRef = useRef<HTMLDivElement>(null)
+  useSlidingMark(viewRef, gaugeView)
+  const chooseView = (next: GaugeView): void => {
+    setGaugeView(next)
+    try {
+      localStorage.setItem(VIEW_KEY, next)
+    } catch {
+      // ignore storage errors
+    }
+  }
   const { volumes } = scope
   const { total, free, used, safe, look } = totalsOf(volumes)
   const picked = picks.safe + picks.look + picks.keep
@@ -53,6 +74,45 @@ export function Hero({ state, scope, agents, lines, baskets, onBaskets, picks, l
         { look: 'goes', size: picked },
         { look: 'free', size: free },
       ]
+
+  const slices: BlockSlice[] = busy
+    ? [
+        { key: 'used', look: 'used', size: used, label: t('Used storage'), detail: formatPart(used / (total || 1)) },
+        { key: 'free', look: 'free', size: free, label: t('Free space'), detail: formatPart(free / (total || 1)) },
+      ]
+    : [
+        { key: 'used', look: 'used', size: Math.max(0, used - safe - look - picks.keep), label: t('Used storage'), detail: formatPart(used / (total || 1)) },
+        ...lines
+          .filter((line) => line.about.verdict === 'look' && lineCanGo(line))
+          .map((line) => ({
+            key: `choice:${line.id}`,
+            look: 'choice' as const,
+            size: Math.max(0, line.size - pickedSize(baskets, line)),
+            label: line.about.title,
+            detail: t('Your decision'),
+            lineId: line.id,
+          }))
+          .filter((s) => s.size > 0),
+        ...lines
+          .filter((line) => line.about.verdict === 'safe' && lineCanGo(line))
+          .map((line) => ({
+            key: `safe:${line.id}`,
+            look: 'safe' as const,
+            size: Math.max(0, line.size - pickedSize(baskets, line)),
+            label: line.about.title,
+            detail: t('Safe to delete'),
+            lineId: line.id,
+          }))
+          .filter((s) => s.size > 0),
+        ...(picked > 0 ? [{ key: 'goes', look: 'goes' as const, size: picked, label: t('Selected to delete') }] : []),
+        { key: 'free', look: 'free', size: free, label: t('Free space'), detail: formatPart(free / (total || 1)) },
+      ]
+
+  const toggleLineById = (lineId: string): void => {
+    const target = lines.find(({ id }) => id === lineId)
+    if (!target || !lineCanGo(target)) return
+    onBaskets((now) => pickLine(now, target, pickedOf(now, target) !== 'all'))
+  }
   return (
     <section className="hero" aria-label={name}>
       <header>
@@ -102,18 +162,50 @@ export function Hero({ state, scope, agents, lines, baskets, onBaskets, picks, l
           )}
         </div>
       </header>
-      <Gauge big parts={parts} lit={busy ? undefined : litOf(lines, baskets, lit)} read={busy ? part : undefined} />
-      <dl className="figures">
-        <Figure look="choice" name={t('Your decision')} note={known && picks.look > 0 && t('{0} picked', formatBytes(picks.look))}>
-          {known ? <CountedSize bytes={look} /> : busy ? t('Scanning…') : t('Not known yet')}
-        </Figure>
-        <Figure look="used" name={t('Used')} note={formatPart(used / (total || 1))}>
-          <CountedSize bytes={used} />
-        </Figure>
-        <Figure look="free" name={t('Free')} note={known && picked > 0 ? <b>{t('{0} after cleaning up', formatBytes(free + picked))}</b> : formatPart(free / (total || 1))}>
-          <CountedSize bytes={free} />
-        </Figure>
-      </dl>
+      <Gauge
+        big
+        view={gaugeView}
+        parts={parts}
+        slices={slices}
+        lit={busy ? undefined : litOf(lines, baskets, lit)}
+        read={busy ? part : undefined}
+        onSelectLine={known ? toggleLineById : undefined}
+      />
+      <div className="hero-foot">
+        <dl className="figures">
+          <Figure look="choice" name={t('Your decision')} note={known && picks.look > 0 && t('{0} picked', formatBytes(picks.look))}>
+            {known ? <CountedSize bytes={look} /> : busy ? t('Scanning…') : t('Not known yet')}
+          </Figure>
+          <Figure look="used" name={t('Used')} note={formatPart(used / (total || 1))}>
+            <CountedSize bytes={used} />
+          </Figure>
+          <Figure look="free" name={t('Free')} note={known && picked > 0 ? <b>{t('{0} after cleaning up', formatBytes(free + picked))}</b> : formatPart(free / (total || 1))}>
+            <CountedSize bytes={free} />
+          </Figure>
+        </dl>
+        <div ref={viewRef} className="range-pill gauge-toggle" role="radiogroup" aria-label={t('Storage bar view')} data-marks>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={gaugeView === 'bar'}
+            aria-label={t('Bar view')}
+            title={t('Bar view')}
+            onClick={() => chooseView('bar')}
+          >
+            <Rows3 size={14} aria-hidden />
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={gaugeView === 'blocks'}
+            aria-label={t('Blocks view')}
+            title={t('Blocks view')}
+            onClick={() => chooseView('blocks')}
+          >
+            <LayoutGrid size={14} aria-hidden />
+          </button>
+        </div>
+      </div>
     </section>
   )
 }
@@ -132,7 +224,7 @@ function Figure({ look, name, note, children }: { look: Look; name: string; note
 }
 
 /** Where a line is in the bar. Its part is in the order of the list, without what is picked. */
-function litOf(lines: Line[], baskets: Baskets, lit?: string): { look: Look; from: number; to: number } | undefined {
+function litOf(lines: Line[], baskets: Baskets, lit?: string): { look: Look; from: number; to: number; lineId: string } | undefined {
   const line = lines.find(({ id }) => id === lit)
   if (!line || line.about.verdict === 'keep') return undefined
   const isPicked = pickedOf(baskets, line) !== 'none'
@@ -140,5 +232,5 @@ function litOf(lines: Line[], baskets: Baskets, lit?: string): { look: Look; fro
   const sizeOf = (one: Line): number => (isPicked ? pickedSize(baskets, one) : one.size)
   const all = same.reduce((sum, one) => sum + sizeOf(one), 0) || 1
   const before = same.slice(0, same.indexOf(line)).reduce((sum, one) => sum + sizeOf(one), 0)
-  return { look: isPicked ? 'goes' : line.about.verdict === 'safe' ? 'safe' : 'choice', from: before / all, to: (before + sizeOf(line)) / all }
+  return { look: isPicked ? 'goes' : line.about.verdict === 'safe' ? 'safe' : 'choice', from: before / all, to: (before + sizeOf(line)) / all, lineId: line.id }
 }

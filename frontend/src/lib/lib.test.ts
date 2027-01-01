@@ -77,7 +77,7 @@ const state: AppState = {
   jobs: [],
   alerts: [],
   settings: {
-    theme: 'system', palette: 'strizer', unusedDays: 60, twinSize: 1, agents: true, agent: '',
+    theme: 'system', palette: 'strizer', language: 'system', onboarded: true, unusedDays: 60, twinSize: 1, agents: true, agent: '',
     monitor: true, watchMinutes: 60, alertFullPercent: 90, alertCleanGB: 10, notifyDesktop: true,
   },
   version: '',

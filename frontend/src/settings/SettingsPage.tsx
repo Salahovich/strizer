@@ -1,8 +1,8 @@
 import { Bell, Bot, Info, type LucideIcon, Palette, SlidersHorizontal } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { backend } from '../backend'
-import type { AppState, Settings, Theme } from '../backend/types'
-import { t } from '../lib/lang'
+import type { AppState, Language, Settings, Theme } from '../backend/types'
+import { changeLanguage, t } from '../lib/lang'
 import { Logo } from '../ui/Logo'
 import { run } from '../ui/run'
 import { Segments, Setting, Switch } from '../ui/Setting'
@@ -23,6 +23,7 @@ const SECTIONS: Record<Section, { name: string; icon: LucideIcon }> = {
 }
 
 const THEMES: Record<Theme, string> = { system: t('System'), light: t('Light'), dark: t('Dark') }
+const LANGUAGES: Record<Language, string> = { system: t('System'), en: 'English', ar: 'العربية' }
 const DAYS = { '30': t('30 days'), '60': t('60 days'), '180': t('6 months'), '365': t('A year') }
 const SIZES = { '102400': '100 KB', '1048576': '1 MB', '10485760': '10 MB', '104857600': '100 MB' }
 const INTERVALS = { '30': t('30 min'), '60': t('1 hour'), '180': t('3 hours'), '360': t('6 hours') }
@@ -33,10 +34,11 @@ interface SectionProps {
   settings: Settings
   version: string
   save: (changes: Partial<Settings>) => void
+  onWelcome?: () => void
 }
 
 /** Cosmic-style two-column settings: sticky section navigation on the left, focused settings column on the right. */
-export function SettingsPage({ state }: { state: AppState }) {
+export function SettingsPage({ state, onWelcome }: { state: AppState; onWelcome?: () => void }) {
   const [section, setSection] = useState<Section>('appearance')
   const nav = useRef<HTMLElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
@@ -74,7 +76,7 @@ export function SettingsPage({ state }: { state: AppState }) {
           <div className="settings-content">
             <div key={section} className="settings-column">
               <h2>{SECTIONS[section].name}</h2>
-              <Content settings={settings} version={version} save={save} />
+              <Content settings={settings} version={version} save={save} onWelcome={onWelcome} />
             </div>
           </div>
         </div>
@@ -89,6 +91,16 @@ const CONTENT: Record<Section, (props: SectionProps) => ReactNode> = {
       <PaletteChoice value={settings.palette} onChange={(palette) => save({ palette })} />
       <Setting title={t('Light or dark')} note={t('System does the same as Windows.')}>
         <Segments label={t('Light or dark')} options={THEMES} value={settings.theme} onChange={(theme) => save({ theme })} />
+      </Setting>
+      <Setting title={t('Language')} note={t('Choose your display language.')}>
+        <Segments
+          label={t('Language')}
+          options={LANGUAGES}
+          value={settings.language || 'system'}
+          onChange={(language) => {
+            void run(() => backend.saveSettings({ ...settings, language })).then(() => changeLanguage(language))
+          }}
+        />
       </Setting>
     </>
   ),
@@ -144,13 +156,24 @@ const CONTENT: Record<Section, (props: SectionProps) => ReactNode> = {
     </>
   ),
   agents: ({ settings, save }) => <AgentSettings settings={settings} onSave={save} />,
-  about: ({ version }) => (
-    <div className="about">
-      <Logo size={40} />
-      <div>
-        <h3>Strizer {version}</h3>
-        <p className="note">{t('Strizer reads names, sizes and dates. Nothing leaves this computer, unless you ask an agent.')}</p>
+  about: ({ version, onWelcome }) => (
+    <>
+      <div className="about">
+        <Logo size={40} />
+        <div>
+          <h3>Strizer {version}</h3>
+          <p className="note">{t('Strizer reads names, sizes and dates. Nothing leaves this computer, unless you ask an agent.')}</p>
+        </div>
       </div>
-    </div>
+      {onWelcome && (
+        <div className="settings-group">
+          <Setting title={t('Welcome to Strizer')} note={t('Know what fills your drives, and clean safely.')}>
+            <button type="button" className="button" onClick={onWelcome}>
+              {t('Show welcome guide')}
+            </button>
+          </Setting>
+        </div>
+      )}
+    </>
   ),
 }

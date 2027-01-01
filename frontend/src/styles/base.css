@@ -73,6 +73,8 @@
 
   font:
     14px/1.45 'DM Sans Variable',
+    'Segoe UI',
+    'Tahoma',
     system-ui,
     sans-serif;
   color: var(--text);
@@ -85,6 +87,12 @@
   --end: 0%;
   --from-start: center right;
   --from-end: center left;
+}
+
+/* Keep Latin numbers, byte units, and drive letters (e.g. 45.8 GB, C:) crisp in RTL */
+[dir='rtl'] :is(.size, .number, .tag, .history-card-size, .history-kpis strong, .trends-recovery-size, .trends-part-rate strong, .trends-hero-stats strong, .trends-part-pct, .history-cat-top strong) {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 /* Icons that point along the way. */

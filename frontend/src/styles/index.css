@@ -7,6 +7,7 @@
 @import './controls.css';
 @import './panels.css';
 @import './dialogs.css';
+@import './onboarding.css';
 @import './toast.css';
 @import './settings.css';
 @import './setting.css';
@@ -20,6 +21,9 @@
 @import './findings.css';
 @import './overview.css';
 @import './explore.css';
+@import './charts.css';
+@import './trends.css';
+@import './history.css';
 @import './agents.css';
 @import './analysis.css';
 @import './adapt.css';

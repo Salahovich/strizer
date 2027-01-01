@@ -1,4 +1,6 @@
-import { many, t } from './lang'
+import { activeLanguage, many, t } from './lang'
+
+const DATE_LOCALE = activeLanguage === 'ar' ? 'ar-EG-u-nu-latn' : 'en'
 
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB']
 
@@ -25,7 +27,7 @@ const startOfDay = (time: number): number => new Date(time).setHours(0, 0, 0, 0)
 
 export function formatWhen(time: number, now = Date.now()): string {
   const then = new Date(time)
-  const clock = then.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })
+  const clock = then.toLocaleTimeString(DATE_LOCALE, { hour: 'numeric', minute: '2-digit' })
   const days = Math.round((startOfDay(now) - startOfDay(time)) / 86_400_000)
   if (days === 0) return clock
   if (days === 1) return t('Yesterday, {0}', clock)
@@ -35,7 +37,7 @@ export function formatWhen(time: number, now = Date.now()): string {
 export function formatDay(time: number, now = Date.now()): string {
   const then = new Date(time)
   const sameYear = then.getFullYear() === new Date(now).getFullYear()
-  return then.toLocaleDateString('en', { day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric' })
+  return then.toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric' })
 }
 
 /** Minutes and seconds, such as 1:05. */

@@ -5,15 +5,17 @@ dialog {
   max-height: calc(100vh - 64px);
   margin: auto;
   padding: 0;
-  border: 1px solid var(--control);
+  border: 1px solid color-mix(in oklab, var(--control), var(--text) 10%);
   border-radius: 18px;
-  background: var(--surface);
+  background: light-dark(rgb(255 255 255 / 92%), rgb(18 18 22 / 90%));
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 24px 64px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 60%));
   color: var(--text);
 }
 
 dialog::backdrop {
-  background: light-dark(rgb(24 24 27 / 26%), rgb(0 0 0 / 52%));
-  backdrop-filter: blur(1px);
+  background: light-dark(rgb(18 20 28 / 34%), rgb(4 6 12 / 58%));
+  backdrop-filter: blur(10px) saturate(135%);
 }
 
 dialog:focus {

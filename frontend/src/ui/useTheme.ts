@@ -1,19 +1,22 @@
 import { useLayoutEffect } from 'react'
 import type { Settings } from '../backend/types'
+import { activeLanguage, applyDocumentLanguage, changeLanguage } from '../lib/lang'
 import { still } from '../lib/motion'
 
-type Look = Pick<Settings, 'theme' | 'palette'>
+type Look = Pick<Settings, 'theme' | 'palette'> & Partial<Pick<Settings, 'language'>>
 
 /** Where the last look is kept, so that a window does not begin in other colours before the engine has answered. */
 const KEPT = 'look'
 
-function show({ theme, palette }: Look): void {
+function show({ theme, palette }: Pick<Settings, 'theme' | 'palette'>): void {
   document.documentElement.style.colorScheme = theme === 'system' ? 'light dark' : theme
   document.documentElement.dataset.palette = palette
 }
 
-/** Shows the look of the last time. */
+/** Shows the look and language direction of the last time before React renders. */
 export function showLastLook(): void {
+  document.documentElement.lang = activeLanguage
+  document.documentElement.dir = activeLanguage === 'ar' ? 'rtl' : 'ltr'
   try {
     const look = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Look | null
     if (look) show(look)
@@ -24,7 +27,7 @@ export function showLastLook(): void {
 
 /** The first look is there at once, and a change fades in. */
 export function useTheme(settings: Look | undefined): void {
-  const { theme, palette } = settings ?? {}
+  const { theme, palette, language } = settings ?? {}
   useLayoutEffect(() => {
     if (!theme || !palette) return
     const kept = JSON.stringify({ theme, palette })
@@ -36,4 +39,10 @@ export function useTheme(settings: Look | undefined): void {
       document.startViewTransition(() => show({ theme, palette })).finished.catch(() => {})
     else show({ theme, palette })
   }, [theme, palette])
+
+  useLayoutEffect(() => {
+    if (!language) return
+    // Sync language from persisted backend settings without redundant reloads.
+    if (!changeLanguage(language)) applyDocumentLanguage(language)
+  }, [language])
 }

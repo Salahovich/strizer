@@ -4,6 +4,8 @@
   transform: scale(0.95);
   /* The browser may open it above the button, so it grows from the side they share. */
   transform-origin: var(--from-end);
+  background: light-dark(rgb(255 255 255 / 88%), rgb(20 20 24 / 86%));
+  backdrop-filter: blur(14px) saturate(140%);
   transition:
     opacity 100ms var(--in),
     transform 100ms var(--in),

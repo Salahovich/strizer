@@ -1,4 +1,4 @@
-import { FolderTree, History, LayoutGrid, Settings } from 'lucide-react'
+import { FolderTree, History, LayoutGrid, Settings, TrendingUp } from 'lucide-react'
 import { type ReactNode, useRef } from 'react'
 import type { AppState } from '../backend/types'
 import { t } from '../lib/lang'
@@ -39,6 +39,7 @@ export function Sidebar({ state, scope, page, onPage, device, onDevice }: Props)
           <nav aria-label={t('Pages')} data-marks>
             {entry('overview', t('Overview'), <LayoutGrid size={16} aria-hidden />)}
             {entry('explore', t('Explore'), <FolderTree size={16} aria-hidden />)}
+            {entry('trends', t('Trends'), <TrendingUp size={16} aria-hidden />)}
           </nav>
           <Devices state={state} chosen={device} onChoose={onDevice} />
         </div>

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useAgents } from '../agents/useAgents'
 import { type Basket, EMPTY } from '../lib/basket'
 import { ExplorePage } from '../explore/ExplorePage'
@@ -5,10 +6,12 @@ import { HistoryPage } from '../history/HistoryPage'
 import { basketOf } from '../lib/storage'
 import { OverviewPage } from '../overview/OverviewPage'
 import { SettingsPage } from '../settings/SettingsPage'
+import { TrendsPage } from '../trends/TrendsPage'
 import { SidebarControl } from '../ui/Titlebar'
 import { Toast } from '../ui/Toast'
 import { useTheme } from '../ui/useTheme'
 import { BasketBar } from './BasketBar'
+import { Onboarding } from './Onboarding'
 import { Sidebar } from './Sidebar'
 import { usePlace } from './usePlace'
 import { useSidebar } from './useSidebar'
@@ -21,9 +24,12 @@ export function App() {
   const [baskets, setBaskets] = useBaskets(state?.volumes)
   const agents = useAgents(state)
   const sidebar = useSidebar()
+  const [welcomeOpen, setWelcomeOpen] = useState(false)
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false)
   useTheme(state?.settings)
 
   if (!state || !scope || !drive) return null
+  const showWelcome = welcomeOpen || (!state.settings.onboarded && !welcomeDismissed)
   // The numbers of folders are only good for one drive.
   const choose = (id: string): void => {
     setPicked(id)
@@ -38,7 +44,7 @@ export function App() {
           onDevice={(id) => {
             setDevice(id)
             setFolder(0)
-            if (page !== 'explore') setPage('overview')
+            if (page !== 'explore' && page !== 'trends') setPage('overview')
           }}
         />
         <main className="main">
@@ -68,12 +74,37 @@ export function App() {
               }}
             />
           )}
-          {page === 'history' && <HistoryPage changes={state.volumes.reduce((sum, { revision }) => sum + revision, 0)} />}
-          {page === 'settings' && <SettingsPage state={state} />}
+          {page === 'trends' && (
+            <TrendsPage
+              {...{ state, scope, baskets }}
+              onDrive={choose}
+              onExplore={(id, at) => {
+                showDrive(id)
+                explore(at, 'folders')
+              }}
+              onOverview={() => setPage('overview')}
+            />
+          )}
+          {page === 'history' && (
+            <HistoryPage
+              changes={state.volumes.reduce((sum, { revision }) => sum + revision, 0)}
+              volumes={state.volumes}
+            />
+          )}
+          {page === 'settings' && <SettingsPage state={state} onWelcome={() => setWelcomeOpen(true)} />}
           {(page === 'overview' || page === 'explore') && (
             <BasketBar baskets={baskets} state={state} onClear={(done) => setBaskets((now) => (done ? { ...now, ...Object.fromEntries(done.map((id) => [id, EMPTY])) } : {}))} />
           )}
         </main>
+        {showWelcome && (
+          <Onboarding
+            settings={state.settings}
+            onDone={() => {
+              setWelcomeOpen(false)
+              setWelcomeDismissed(true)
+            }}
+          />
+        )}
         <Toast />
       </div>
     </SidebarControl>
