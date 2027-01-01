@@ -2,6 +2,15 @@
 
 All notable changes to Strizer are documented here. Releases follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-04-21
+
+### Added
+- **Windows NSIS installer (`Strizer-0.2.1-windows-amd64-setup.exe`)** — Per-user Windows 10/11 installer (`%LOCALAPPDATA%\Programs\Strizer`, no administrator required) with Start Menu & optional Desktop shortcuts, automatic WebView2 runtime check, branded side banner, and a clean Add/Remove Programs uninstaller.
+- **Graceful `--quit` signal** — Allows the Windows installer and uninstaller to close a running Strizer instance cleanly before updating or removing files.
+
+### Changed
+- **GitHub Release & website downloads** — Primary download button now delivers the Windows NSIS installer alongside the zipped standalone executable, with Sigstore provenance and SHA-256 verification.
+
 ## [0.2.0] - 2026-04-21
 
 ### Added

@@ -63,8 +63,8 @@ GitHub Actions automates verification, releases, and the GitHub Pages site under
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `checks.yml` | Push, PR, or called by `release.yml` | Runs **Interface & website** (`tsc`, `vitest`, `vite build`, `site/build.mjs`), **Engine (Windows)**, **Engine (Linux)**, and **Build Windows release** (`strizer.exe`). |
-| `release.yml` | Push to `master` | Checks `frontend/package.json` version. If `v<version>` has no GitHub Release yet, runs `checks.yml`, hashes `strizer.exe`, attaches a Sigstore build provenance attestation, publishes the GitHub Release, and calls `site.yml`. |
+| `checks.yml` | Push, PR, or called by `release.yml` | Runs **Interface & website** (`tsc`, `vitest`, `vite build`, `site/build.mjs`), **Engine (Windows)**, **Engine (Linux)**, and **Build Windows release** (`Strizer-<version>-windows-amd64-setup.exe` NSIS installer + `.zip`). |
+| `release.yml` | Push to `master` | Checks `frontend/package.json` version. If `v<version>` has no GitHub Release yet, runs `checks.yml`, hashes the Windows installer, attaches a Sigstore build provenance attestation, publishes the GitHub Release, and calls `site.yml`. |
 | `site.yml` | Push to `site/**`, `frontend/**`, or called by `release.yml` | Queries the latest published release metadata, compiles `frontend/` into an embedded live demo, builds `site/dist`, and deploys to GitHub Pages (`https://salahovich.github.io/strizer/`). |
 
 ### Cutting a new release
@@ -72,7 +72,9 @@ GitHub Actions automates verification, releases, and the GitHub Pages site under
 1. Update the version string in:
    - `frontend/package.json` (`"version"`)
    - `frontend/src/backend/sample.ts` (`version`)
+   - `build/config.yml` (`info.version`)
    - `build/windows/info.json` (`file_version`, `product_version`, `FileVersion`, `ProductVersion`)
+   - `build/windows/wails.exe.manifest` (`assemblyIdentity version`)
 2. Document the release in [`CHANGELOG.md`](../CHANGELOG.md).
 3. Run all Go, frontend, safety validation, and site builds locally.
 4. Push to `master` — `release.yml` automatically validates, publishes `v<version>` with SHA-256 + provenance, and redeploys the website & live demo.

@@ -70,18 +70,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          exe="Strizer-${NUMBER}-windows-amd64.exe"
-          sha=$(tr -d '\r' < dist-release/SHA256SUMS.txt | awk -v f="${exe}" '$2 == f || $2 == "*"f {print $1; exit}')
+          setup="Strizer-${NUMBER}-windows-amd64-setup.exe"
+          sha=$(tr -d '\r' < dist-release/SHA256SUMS.txt | awk -v f="${setup}" '$2 == f || $2 == "*"f {print $1; exit}')
           cat > notes.md <<EOF
           ## Strizer ${NUMBER}
 
           Fast, safe storage optimizer for Windows with deterministic cleanup rules, gentle background storage monitoring, and read-only AI agents.
 
           ### Download
-          - **\`${exe}\`** — Portable Windows 10/11 executable (no installer or administrator rights required).
-          - **\`Strizer-${NUMBER}-windows-amd64.zip\`** — Zipped portable executable.
+          - **\`${setup}\`** — Windows 10/11 installer (per-user, no administrator rights required, includes Start Menu shortcut and clean uninstaller).
+          - **\`Strizer-${NUMBER}-windows-amd64.zip\`** — Zipped standalone executable.
 
-          **SHA-256 (\`${exe}\`):** \`${sha}\`
+          **SHA-256 (\`${setup}\`):** \`${sha}\`
           EOF
           gh release create "v${NUMBER}" \
             --repo "$GITHUB_REPOSITORY" \

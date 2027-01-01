@@ -101,7 +101,7 @@ jobs:
         run: |
           npm ci
           npm run build
-      - name: Build and package Strizer
+      - name: Build and package Strizer installer
         shell: bash
         run: |
           version=$(node -p "require('./frontend/package.json').version")
@@ -114,11 +114,16 @@ jobs:
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 \
             go build -tags production -trimpath -buildvcs=false \
             -ldflags="-w -s -H windowsgui" \
-            -o "bin/release/Strizer-${version}-windows-amd64.exe" .
+            -o bin/strizer.exe .
           rm -f wails_windows_amd64.syso
-          cp "bin/release/Strizer-${version}-windows-amd64.exe" bin/strizer.exe
+          wails3 generate webview2bootstrapper -dir build/windows/nsis
+          "C:/Program Files (x86)/NSIS/makensis.exe" \
+            "-DINFO_PRODUCTVERSION=${version}" \
+            "-DARG_WAILS_AMD64_BINARY=../../../bin/strizer.exe" \
+            "-DOUTPUT=../../../bin/release/Strizer-${version}-windows-amd64-setup.exe" \
+            build/windows/nsis/project.nsi
           powershell -NoProfile -Command "Compress-Archive -Path 'bin/strizer.exe' -DestinationPath \"bin/release/Strizer-${version}-windows-amd64.zip\" -Force"
-          (cd bin/release && sha256sum "Strizer-${version}-windows-amd64.exe" "Strizer-${version}-windows-amd64.zip" > SHA256SUMS.txt)
+          (cd bin/release && sha256sum "Strizer-${version}-windows-amd64-setup.exe" "Strizer-${version}-windows-amd64.zip" > SHA256SUMS.txt)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
