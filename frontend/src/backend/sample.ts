@@ -52,7 +52,7 @@ export function sample(): Backend {
       theme: 'system', palette: 'strizer', language: storedLang(), onboarded: !welcome, unusedDays: 60, twinSize: 1024 ** 2, agents: true, agent: fresh ? '' : 'claude-code',
       monitor: true, watchMinutes: 60, alertFullPercent: 90, alertCleanGB: 10, notifyDesktop: true,
     },
-    version: '0.2.0',
+    version: '0.2.1',
   }
   const evaluateAlerts = (): void => {
     if (!state.settings.monitor) {
