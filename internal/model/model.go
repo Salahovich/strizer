@@ -126,6 +126,8 @@ type Settings struct {
 	AlertCleanGB int `json:"alertCleanGB"`
 	// NotifyDesktop sends a system notification when a threshold is crossed.
 	NotifyDesktop bool `json:"notifyDesktop"`
+	// AutoUpdate checks twice a day and installs verified updates when Strizer quits.
+	AutoUpdate bool `json:"autoUpdate"`
 }
 
 // Usage is a kind of content, for the picture of the drive.

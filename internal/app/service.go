@@ -17,6 +17,7 @@ import (
 	"github.com/Salahovich/strizer/internal/engine"
 	"github.com/Salahovich/strizer/internal/model"
 	"github.com/Salahovich/strizer/internal/review"
+	"github.com/Salahovich/strizer/internal/update"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 )
@@ -27,7 +28,9 @@ type Service struct {
 	engine   *engine.Engine
 	desk     *desk.Desk
 	apps     *agent.Apps
+	updater  *update.Updater
 	notifier *notifications.NotificationService
+	hidden   func() bool
 	// cache is the folder of the socket and of the agents that work for Strizer.
 	cache string
 	door  io.Closer
@@ -55,6 +58,7 @@ func New(folder, cache, program, version string, notifier *notifications.Notific
 	}
 	s.desk = desk.New(s.engine, s.changed)
 	s.apps = agent.NewApps(cache, program, agent.Here())
+	s.updater = s.newUpdater(program, version)
 	return s, nil
 }
 
@@ -63,6 +67,7 @@ func (s *Service) ServiceStartup(context.Context, application.ServiceOptions) (e
 	go s.tell()
 	go s.compare()
 	go s.engine.Watch(s.life)
+	go s.updater.Watch(s.life)
 	if s.door, err = agent.Listen(s.cache, s.desk.Answer); err != nil {
 		// Everything else works without agents.
 		log.Println("agents cannot reach Strizer:", err)
@@ -84,6 +89,7 @@ func (s *Service) alert(a model.Alert) {
 // ServiceShutdown is called by Wails when the app quits.
 func (s *Service) ServiceShutdown() error {
 	s.stop()
+	s.updater.ApplyOnQuit()
 	if s.door != nil {
 		return s.door.Close()
 	}

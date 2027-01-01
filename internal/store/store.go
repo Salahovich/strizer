@@ -33,7 +33,7 @@ func Open(folder string) (*Store, error) {
 func Standard() model.Settings {
 	return model.Settings{
 		Theme: "system", Palette: "strizer", Language: "system", UnusedDays: 60, TwinSize: 1 << 20, Agents: true,
-		Monitor: true, WatchMinutes: 60, AlertFullPercent: 90, AlertCleanGB: 10, NotifyDesktop: true,
+		Monitor: true, WatchMinutes: 60, AlertFullPercent: 90, AlertCleanGB: 10, NotifyDesktop: true, AutoUpdate: true,
 	}
 }
 

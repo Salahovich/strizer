@@ -101,6 +101,7 @@ func main() {
 	if hidden {
 		go service.QuitWhenForgotten(shown.Load)
 	}
+	service.SetHidden(func() bool { return window != nil && !window.IsVisible() })
 	check(strizer.Run())
 }
 
