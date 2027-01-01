@@ -1,5 +1,6 @@
 import { files, findings, GB, parents, tops } from './sampleDrive'
 import { beginReview, opinionOf, scenesOf, wordsOf } from './sampleReview'
+import { samplePast, sampleTrends } from './sampleTrends'
 import type { AgentsState, AppState, Backend, Choice, FileItem, Finding, Opinion, Past, Plan, Review, Usage, Volume } from './types'
 
 const NAMES: Record<string, string> = {
@@ -10,18 +11,26 @@ const wait = (time: number): Promise<void> => new Promise((resolve) => setTimeou
 const copy = <Value>(value: Value): Value => structuredClone(value)
 const find = (name: string): FileItem => [...files.values()].find((file) => file.name === name)!
 
-/** With ?first in the address, nothing was read yet, and no agent was chosen. */
+/** With ?first in the address, nothing was read yet, and no agent was chosen. With ?welcome, onboarding opens. */
 const fresh = location.search.includes('first')
+const welcome = location.search.includes('welcome') || fresh
+
+const storedLang = (): AppState['settings']['language'] => {
+  try {
+    const v = localStorage.getItem('strizer.lang')
+    if (v === 'en' || v === 'ar' || v === 'system') return v
+  } catch {
+    // ignore
+  }
+  return 'system'
+}
 
 /** Plays the engine with made-up drives. Nothing on this computer is read or deleted. */
 export function sample(): Backend {
   let listeners: ((state: AppState) => void)[] = []
   const left: Record<string, Finding[]> = Object.fromEntries(Object.entries(findings).map(([id, list]) => [id, [...list]]))
   const gone = new Set<number>()
-  const past: Past[] = [
-    { at: Date.now() - 9 * 86_400_000, title: 'Browser caches', size: 4.2 * GB, files: 18_204, how: 'delete' },
-    { at: Date.now() - 9 * 86_400_000, title: 'C:\\Users\\Nora\\Downloads\\old-backup.zip', size: 2.9 * GB, files: 1, how: 'recycle' },
-  ]
+  const past: Past[] = samplePast()
   const sum = (volume: string, verdict: string, copies = true): number => (left[volume] ?? []).filter((one) => one.verdict === verdict && (copies || one.group !== 'Duplicates') && one.how !== 'advice').reduce((all, { size }) => all + size, 0)
   const volume = (id: string, name: string, total: number, free: number): Volume => ({
     id, name, total: total * GB, free: free * GB, removable: false, scannedAt: fresh ? 0 : Date.now(), revision: 1,
@@ -40,10 +49,10 @@ export function sample(): Backend {
     jobs: [],
     alerts: [],
     settings: {
-      theme: 'system', palette: 'strizer', unusedDays: 60, twinSize: 1024 ** 2, agents: true, agent: fresh ? '' : 'claude-code',
+      theme: 'system', palette: 'strizer', language: storedLang(), onboarded: !welcome, unusedDays: 60, twinSize: 1024 ** 2, agents: true, agent: fresh ? '' : 'claude-code',
       monitor: true, watchMinutes: 60, alertFullPercent: 90, alertCleanGB: 10, notifyDesktop: true,
     },
-    version: '0.1.0',
+    version: '0.2.0',
   }
   const evaluateAlerts = (): void => {
     if (!state.settings.monitor) {
@@ -195,7 +204,7 @@ export function sample(): Backend {
       for (const { finding } of choice.findings) {
         const at = mine.findIndex(({ id }) => id === finding)
         const [one] = mine.splice(at, 1)
-        past.unshift({ at: Date.now(), title: one!.title, size: one!.size, files: one!.files, how: one!.how })
+        past.unshift({ at: Date.now(), title: one!.title, size: one!.size, files: one!.files, how: one!.how, volume: choice.volume, group: one!.group })
       }
       Object.assign(drive, { free: drive.free + forGood, safe: sum(choice.volume, 'safe'), look: sum(choice.volume, 'look'), revision: drive.revision + 1 })
       tell()
@@ -203,6 +212,7 @@ export function sample(): Backend {
     },
     history: async () => copy(past),
     forgetHistory: async () => void past.splice(0),
+    trends: async () => sampleTrends(state.volumes),
     saveSettings: async (settings) => {
       state.settings = settings
       evaluateAlerts()
@@ -227,18 +237,21 @@ export function sample(): Backend {
         if (!running()) continue
         const review = (reviews[volume] = beginReview(id, agent, volume, note))
         const drive = volumeOf(volume)
-        opinions[volume] = []
+        const previous = opinions[volume] ?? []
+        const fresh: Opinion[] = []
+        opinions[volume] = fresh
         for (const step of id === 'codex' ? [] : scenesOf(volume)) {
-          drive.opinions = opinions[volume].length
+          drive.opinions = fresh.length
           tell()
           await wait(1100)
           if (!running()) break
           review.steps.unshift({ at: Date.now(), agent, do: step.do, text: step.text, path: '' })
           Object.assign(review, { covered: step.covered, thought: step.thought ?? review.thought })
           Object.assign(review.spent, { tokens: review.spent.tokens + 2400, reused: review.spent.reused + 9000 })
-          if (step.opinion !== undefined) opinions[volume].push(opinionOf(step.opinion, agent))
+          if (step.opinion !== undefined) fresh.push(opinionOf(step.opinion, agent))
         }
-        drive.opinions = opinions[volume].length
+        if (id === 'codex') opinions[volume] = previous
+        drive.opinions = opinions[volume]!.length
         tell()
         await wait(700)
         const how: Partial<Review> =
