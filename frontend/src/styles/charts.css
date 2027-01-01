@@ -1,0 +1,208 @@
+/* Shared segmented range pill & SVG chart primitives used by History and Trends */
+
+.range-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: light-dark(rgb(24 24 27 / 6%), var(--raised));
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.range-pill button {
+  position: relative;
+  isolation: isolate;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 120ms;
+}
+
+.range-pill button:hover,
+.range-pill button[aria-checked='true'] {
+  color: var(--text);
+}
+
+.range-pill button[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.range-pill button[aria-checked='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 7px;
+  background: light-dark(#fff, color-mix(in oklab, var(--control), white 5%));
+  box-shadow: light-dark(0 1px 2px rgb(0 0 0 / 8%), none);
+  transform-origin: top left;
+}
+
+.chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.chart-hit {
+  fill: transparent;
+}
+
+.chart-col[data-lit] .chart-hit {
+  fill: var(--hover);
+}
+
+.chart-zero {
+  fill: var(--track);
+}
+
+.chart-bar-go {
+  fill: var(--go);
+}
+
+.chart-bar-accent {
+  fill: var(--accent);
+}
+
+.chart-label {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trends-area-top {
+  stop-color: var(--accent);
+  stop-opacity: 0.16;
+}
+
+.trends-area-bottom {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+
+.trends-line-actual,
+.trends-line-proj {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trends-line-actual {
+  stroke: var(--accent);
+}
+
+.trends-line-proj {
+  stroke: var(--go);
+  stroke-dasharray: 5 4;
+}
+
+.trends-cap {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.trends-warn {
+  stroke: color-mix(in oklab, var(--go), transparent 45%);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.trends-now-line {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.trends-axis {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trends-axis-warn {
+  fill: var(--go-text);
+}
+
+.trends-dot-actual,
+.trends-dot-proj {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.trends-dot-actual {
+  fill: var(--accent);
+}
+
+.trends-dot-proj {
+  fill: var(--go);
+}
+
+.trends-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.trends-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trends-panel-head h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.trends-panel-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trends-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.trends-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trends-legend i {
+  width: 14px;
+  height: 2px;
+}
+
+.trends-legend i[data-kind='actual'] {
+  background: var(--accent);
+}
+
+.trends-legend i[data-kind='projected'] {
+  border-top: 2px dashed var(--go);
+}
+
+.trends-svg,
+.history-svg {
+  direction: ltr;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}

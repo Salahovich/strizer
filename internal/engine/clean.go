@@ -21,6 +21,7 @@ type item struct {
 	how   model.How
 	info  scan.Info
 	title string
+	group string
 	// single is for what the person has picked itself. It has to be the same as in the scan.
 	single bool
 }
@@ -44,7 +45,7 @@ func (e *Engine) order(r *result, choice model.Choice) (*order, error) {
 		return nil, ErrOld
 	}
 	o := &order{chosen: map[scan.ID]bool{}, plan: model.Plan{Open: []string{}, Refused: []string{}, Last: []string{}}}
-	add := func(id scan.ID, how model.How, title string, single bool) {
+	add := func(id scan.ID, how model.How, title, group string, single bool) {
 		if !r.tree.Valid(id) || r.within(id, o.chosen) {
 			return
 		}
@@ -54,7 +55,7 @@ func (e *Engine) order(r *result, choice model.Choice) (*order, error) {
 			return
 		}
 		o.chosen[id] = true
-		o.items = append(o.items, item{id, path, how, info, title, single})
+		o.items = append(o.items, item{id, path, how, info, title, group, single})
 	}
 	for _, from := range choice.Findings {
 		at := slices.IndexFunc(r.findings, func(f *rules.Found) bool { return f.ID == from.Finding })
@@ -91,7 +92,7 @@ func (e *Engine) order(r *result, choice model.Choice) (*order, error) {
 			}
 			for _, id := range f.Take[n] {
 				// A copy only goes when it and the one that stays are still what they were.
-				add(id, f.How, f.Title, isCopies(f.ID))
+				add(id, f.How, f.Title, f.Group, isCopies(f.ID))
 			}
 		}
 	}
@@ -104,7 +105,7 @@ func (e *Engine) order(r *result, choice model.Choice) (*order, error) {
 			how = model.Delete
 		}
 		o.plan.Items++
-		add(scan.ID(id), how, "", true)
+		add(scan.ID(id), how, "", "Files", true)
 	}
 	for _, one := range o.items {
 		o.plan.Files += one.info.Files
@@ -173,7 +174,7 @@ func (e *Engine) Clean(ctx context.Context, choice model.Choice) (model.Result, 
 			result.Freed += size
 		}
 		result.Files += files
-		note(past, one, size, files)
+		note(past, r.volume, one, size, files)
 	}
 	if o.bin && ctx.Err() == nil {
 		e.emptyBin(r, eraser, &result, past)
@@ -237,7 +238,7 @@ func (e *Engine) asAdmin(r *result, o *order, eraser *clean.Eraser, result *mode
 				}
 				result.Freed += size
 				result.Files += files
-				note(past, item{title: f.Title, how: f.How}, size, files)
+				note(past, r.volume, item{title: f.Title, group: f.Group, how: f.How}, size, files)
 			}
 		}
 	}
@@ -256,7 +257,7 @@ func (e *Engine) emptyBin(r *result, eraser *clean.Eraser, result *model.Result,
 		size, files := settle(r.tree, child.ID)
 		result.Freed += size
 		result.Files += files
-		note(past, item{title: "Recycle bin", how: model.Delete}, size, files)
+		note(past, r.volume, item{title: "Recycle bin", group: "System", how: model.Delete}, size, files)
 	}
 }
 
@@ -278,14 +279,14 @@ func settle(tree *scan.Tree, id scan.ID) (size int64, files int) {
 	return size, files
 }
 
-func note(past map[string]*model.Past, one item, size int64, files int) {
+func note(past map[string]*model.Past, volume string, one item, size int64, files int) {
 	title := one.title
 	if title == "" {
 		title = one.path
 	}
 	line := past[title]
 	if line == nil {
-		line = &model.Past{At: time.Now().UnixMilli(), Title: title, How: one.how}
+		line = &model.Past{At: time.Now().UnixMilli(), Title: title, How: one.how, Volume: volume, Group: one.group}
 		past[title] = line
 	}
 	line.Size += size

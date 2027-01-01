@@ -4,6 +4,7 @@ export type How = 'delete' | 'recycle' | 'advice'
 export type JobKind = 'scan' | 'twins' | 'clean' | 'review'
 export type Theme = 'system' | 'light' | 'dark'
 export type Palette = 'strizer' | 'nebula' | 'aurora' | 'neptune' | 'pulsar'
+export type Language = 'system' | 'en' | 'ar'
 
 export interface Volume {
   id: string
@@ -53,6 +54,9 @@ export interface Alert {
 export interface Settings {
   theme: Theme
   palette: Palette
+  language: Language
+  /** True once the person has finished or skipped the first-time onboarding guide. */
+  onboarded: boolean
   unusedDays: number
   twinSize: number
   agents: boolean
@@ -214,6 +218,37 @@ export interface Past {
   size: number
   files: number
   how: How
+  volume?: string
+  group?: string
+}
+
+export interface TrendPoint {
+  at: number
+  used: number
+  total: number
+  free: number
+}
+
+export interface VolumeTrend {
+  volume: string
+  name: string
+  total: number
+  used: number
+  free: number
+  safe: number
+  look: number
+  points: TrendPoint[]
+  dailyRate: number
+  rateSource: 'snapshots' | 'recent' | 'none'
+  weekChange: number
+  since: number
+  daysToWarn: number
+  daysToFull: number
+  projected30: number
+  projected90: number
+  runwayGainDays: number
+  grown: Growth[]
+  recentFiles: FileItem[]
 }
 
 export interface Act {
@@ -279,6 +314,7 @@ export interface Backend {
   clean(choice: Choice): Promise<Result>
   history(): Promise<Past[]>
   forgetHistory(): Promise<void>
+  trends(): Promise<VolumeTrend[]>
   saveSettings(settings: Settings): Promise<void>
   show(volume: string, id: number): Promise<void>
   showPlace(volume: string, path: string): Promise<void>

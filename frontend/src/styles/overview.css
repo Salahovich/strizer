@@ -42,12 +42,7 @@
   font-size: 13px;
 }
 
-/* The folders that grew, and the small bars of lists */
-
-.grown {
-  margin-top: 40px;
-  padding: 0 var(--inset);
-}
+/* Small bars of lists */
 
 .share {
   display: flex;

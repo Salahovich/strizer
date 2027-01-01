@@ -37,6 +37,7 @@ export const engine: Backend = {
   clean: (choice) => call('Clean', choice),
   history: () => call('History'),
   forgetHistory: () => call('ForgetHistory'),
+  trends: () => call('Trends'),
   saveSettings: (settings) => call('SaveSettings', settings),
   show: (volume, id) => call('Show', volume, id),
   showPlace: (volume, path) => call('ShowPlace', volume, path),

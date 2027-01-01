@@ -11,7 +11,6 @@ import { Drives } from '../ui/Drives'
 import { Titlebar } from '../ui/Titlebar'
 import { useEach } from '../ui/useEach'
 import { Alerts } from './Alerts'
-import { Grown } from './Grown'
 import { Hero } from './Hero'
 
 interface Props {
@@ -29,7 +28,6 @@ interface Props {
 export function OverviewPage({ state, scope, agents, onDrive, baskets, onBaskets, onExplore }: Props) {
   const [lit, setLit] = useState<string>()
   const { volumes } = scope
-  const [overviews] = useEach(state.volumes, backend.overview)
   const [findings, isFresh] = useEach(state.volumes, backend.findings)
   const lines = useMemo(
     () => linesOf(volumes.map(({ id, scannedAt }) => ({ volume: id, list: (scannedAt && findings[id]) || [] }))),
@@ -40,7 +38,6 @@ export function OverviewPage({ state, scope, agents, onDrive, baskets, onBaskets
     if (volumes.every(isFresh)) onBaskets(change)
   }
   const picks = picksOf(baskets, lines, volumes)
-  const known = volumes.flatMap(({ id }) => (overviews[id] ? [{ volume: id, about: overviews[id] }] : []))
   const read = volumes.filter(({ scannedAt }) => scannedAt)
   const busy = scanOf(state.jobs, volumes).scans.length > 0
   const largest = [...read].sort((a, b) => b.total - b.free - (a.total - a.free))[0]
@@ -70,7 +67,6 @@ export function OverviewPage({ state, scope, agents, onDrive, baskets, onBaskets
                 {...{ baskets, onBaskets }}
               />
               <CleanList {...{ lines, volumes, baskets }} onBaskets={pick} jobs={state.jobs} onLit={setLit} />
-              <Grown all={known} onExplore={onExplore} />
             </>
           )}
         </div>

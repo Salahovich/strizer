@@ -202,8 +202,9 @@ func (s *Service) Clean(choice model.Choice) (model.Result, error) {
 	defer wake(s.fresh)
 	return s.engine.Clean(s.life, choice)
 }
-func (s *Service) History() []model.Past { return s.engine.History() }
-func (s *Service) ForgetHistory() error  { return s.engine.ForgetHistory() }
+func (s *Service) History() []model.Past     { return s.engine.History() }
+func (s *Service) ForgetHistory() error      { return s.engine.ForgetHistory() }
+func (s *Service) Trends() []model.VolumeTrend { return s.engine.Trends() }
 func (s *Service) SaveSettings(settings model.Settings) error {
 	defer wake(s.fresh)
 	return s.engine.SaveSettings(settings)

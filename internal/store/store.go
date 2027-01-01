@@ -32,7 +32,7 @@ func Open(folder string) (*Store, error) {
 // Standard are the settings of the first start.
 func Standard() model.Settings {
 	return model.Settings{
-		Theme: "system", Palette: "strizer", UnusedDays: 60, TwinSize: 1 << 20, Agents: true,
+		Theme: "system", Palette: "strizer", Language: "system", UnusedDays: 60, TwinSize: 1 << 20, Agents: true,
 		Monitor: true, WatchMinutes: 60, AlertFullPercent: 90, AlertCleanGB: 10, NotifyDesktop: true,
 	}
 }
@@ -94,9 +94,12 @@ func (s *Store) SaveReview(review model.Review) error {
 	return s.write("reviews.json", all)
 }
 
-// Sizes are the big folders of a drive at one time.
+// Sizes are the big folders and drive totals at one time.
 type Sizes struct {
 	At      int64            `json:"at"`
+	Total   int64            `json:"total,omitempty"`
+	Used    int64            `json:"used,omitempty"`
+	Free    int64            `json:"free,omitempty"`
 	Folders map[string]int64 `json:"folders"`
 }
 
@@ -142,6 +145,19 @@ func (s *Store) SizesBefore(volume string, now time.Time) (sizes Sizes, ok bool)
 		}
 	}
 	return sizes, best != "" && s.read(filepath.Join("sizes", best), &sizes) == nil
+}
+
+// AllSizes returns every kept daily snapshot for a drive in chronological order.
+func (s *Store) AllSizes(volume string) []Sizes {
+	_, names := s.sizes(volume)
+	list := make([]Sizes, 0, len(names))
+	for _, name := range names {
+		var one Sizes
+		if s.read(filepath.Join("sizes", name), &one) == nil && one.At > 0 {
+			list = append(list, one)
+		}
+	}
+	return list
 }
 
 func (s *Store) read(name string, into any) error {

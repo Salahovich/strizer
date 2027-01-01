@@ -53,10 +53,10 @@ const FIXED = new Set(['Users', 'Nora', 'Windows', 'Program Files', 'Program Fil
 const CHOICES: Record<string, string> = {
   models: 'Belongs to “AI models”. An app that uses it downloads it again.',
   archives: 'Belongs to “Installers in Downloads”. You can download it again.',
-  bin: 'You have deleted it already.',
 }
 
 function judge(name: string, kind: string, days: number, whole: boolean): [Verdict, string] {
+  if (whole && kind === 'bin') return ['safe', 'Files you have already deleted into the Recycle Bin.']
   if (whole && CHOICES[kind]) return ['look', CHOICES[kind]]
   if (whole) return ['safe', 'It comes back by itself when a program needs it.']
   if (kind === 'system') return ['keep', 'Windows needs it.']
@@ -120,7 +120,7 @@ const onSystem: Finding[] = [
   finding('models', 'AI models', 'AI models', 'look', 'Models that LM Studio, Hugging Face or Whisper has downloaded.', 'An app that uses one downloads it again, which can take a while.', [place(`${HOME}\\.lmstudio\\Qwen3-14B-Q4_K_M.gguf`, 9.1, 90), place(`${HOME}\\.lmstudio\\gemma-3-12b.gguf`, 7.4, 40)]),
   finding('installers', 'Installers in Downloads', 'Downloads', 'look', 'Installers that have been there for a month or longer.', 'Installed programs stay. You would have to download an installer again.', [place(`${HOME}\\Downloads\\ubuntu-26.04-desktop-amd64.iso`, 6.1, 190), place(`${HOME}\\Downloads\\DavinciResolve-Setup.exe`, 2.9, 95)], { how: 'recycle' }),
   finding('modules', 'Packages of projects you left alone', 'Projects', 'look', 'The packages in projects that you have not changed for a while. Your own code is not in there.', 'Before you work on such a project again, install its packages: “npm install”, for example.', [place(`${HOME}\\Projects\\atlas`, 2.9, 210), place(`${HOME}\\Projects\\weather-app`, 1.9, 320), place(`${HOME}\\Projects\\portfolio`, 1.4, 140)]),
-  finding('bin', 'Recycle bin', 'Windows', 'look', 'Files that you have deleted already. They still take their space.', 'You cannot bring them back after this.', [place('C:\\$Recycle.Bin', 5.8, 12)]),
+  finding('bin', 'Recycle bin', 'Windows', 'safe', 'Files that you have deleted already. They still take their space.', 'Empties the recycle bin permanently.', [place('C:\\$Recycle.Bin', 5.8, 12)]),
   finding('copies', 'Extra copies of files', 'Duplicates', 'safe', ...COPIES, [
     copy(`${HOME}\\Downloads\\ubuntu-26.04-desktop-amd64 (1).iso`, 6.1, 188, `${HOME}\\Downloads\\ubuntu-26.04-desktop-amd64.iso`),
     copy(`${HOME}\\Downloads\\Iceland final 4K (1).mp4`, 3.9, 300, `${HOME}\\Videos\\Iceland final 4K.mp4`),

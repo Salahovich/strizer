@@ -123,7 +123,8 @@ var layers = map[string][]string{
 	"settings": {"lib", "backend", "icons", "ui", "agents"},
 	"agents":   {"lib", "backend", "icons", "ui"},
 	"history":  {"lib", "backend", "icons", "ui"},
-	"app":      {"lib", "backend", "icons", "ui", "overview", "explore", "agents", "history", "settings"},
+	"trends":   {"lib", "backend", "icons", "ui"},
+	"app":      {"lib", "backend", "icons", "ui", "overview", "explore", "trends", "agents", "history", "settings"},
 }
 
 func TestTheInterfaceKeepsItsLayers(t *testing.T) {

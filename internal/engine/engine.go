@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -264,8 +265,28 @@ func (e *Engine) KeepReview(review model.Review) error { return e.store.SaveRevi
 // Programs are those that are installed.
 func (e *Engine) Programs() []disk.Program { return e.programs() }
 
-// History is what was deleted.
-func (e *Engine) History() []model.Past { return e.store.Past() }
+// History is what was deleted, with partition inferred for older entries that predate Volume.
+func (e *Engine) History() []model.Past {
+	past := e.store.Past()
+	volumes := e.volumes()
+	for i := range past {
+		if past[i].Volume != "" {
+			continue
+		}
+		best := ""
+		title := strings.ToLower(past[i].Title)
+		for _, v := range volumes {
+			root := strings.ToLower(v.ID)
+			if strings.HasPrefix(title, root) && len(v.ID) > len(best) {
+				best = v.ID
+			}
+		}
+		if best != "" {
+			past[i].Volume = best
+		}
+	}
+	return past
+}
 
 // ForgetHistory empties it.
 func (e *Engine) ForgetHistory() error { return e.store.ForgetPast() }

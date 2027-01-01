@@ -22,8 +22,8 @@ const (
 	// noted is the smallest folder whose size is kept to compare it later.
 	noted = 64 << 20
 	// grown is how much more a folder has to have to be worth a line.
-	grown     = 200 << 20
-	mostGrown = 6
+	grown     = 64 << 20
+	mostGrown = 12
 )
 
 // result is what is known about one drive. Its tree has a lock of its own, and the engine guards the rest.
@@ -173,7 +173,8 @@ func (e *Engine) sum(r *result, found []*rules.Found, anew bool) {
 
 // compare finds the folders that have grown since an earlier scan, and keeps the sizes for later.
 func (e *Engine) compare(r *result) {
-	now := store.Sizes{At: time.Now().UnixMilli(), Folders: map[string]int64{}}
+	total, free := disk.Space(r.volume)
+	now := store.Sizes{At: time.Now().UnixMilli(), Total: total, Used: max(0, total-free), Free: free, Folders: map[string]int64{}}
 	var note func(id scan.ID)
 	note = func(id scan.ID) {
 		for _, child := range r.tree.Children(id) {

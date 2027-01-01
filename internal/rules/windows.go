@@ -78,9 +78,9 @@ func windows() []Rule {
 			what:  "Installers that apps have used to update themselves.", effect: "The next update of such an app is downloaded as a whole.",
 		},
 		{
-			id: "bin", title: "Recycle bin", group: "Windows", verdict: model.Look, how: model.Delete,
+			id: "bin", title: "Recycle bin", group: "Windows", verdict: model.Safe, how: model.Delete,
 			paths: []string{"{root}/$Recycle.Bin"},
-			what:  "Files that you have deleted already. They still take their space.", effect: "You cannot bring them back after this.",
+			what:  "Files that you have deleted already. They still take their space.", effect: "Empties the recycle bin permanently.",
 		},
 		{
 			id: "oldwindows", title: "The Windows from before an update", group: "Windows", verdict: model.Look, how: model.Advice,
